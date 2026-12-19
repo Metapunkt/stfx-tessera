@@ -238,6 +238,7 @@ def render_terrachroma(
     shade_strength: float = 0.65,
     accent_probability: float = 0.08,
     polarity: Any = None,
+    polarity_strength: float = 0.6,
 ) -> np.ndarray:
     """Render a Terrachroma surface from a Spectre ``region_id`` map.
 
@@ -267,16 +268,21 @@ def render_terrachroma(
     index = np.searchsorted(unique_sorted, region_ids)
     chosen = choices_sorted[index]
 
-    sign = _polarity_sign(polarity, region_ids.shape)
-    if sign is not None:
-        # Negative polarity moves the stop into the darker half of the palette,
-        # so the Spectre tile's STFX sign governs colour as well as structure.
-        darker = np.clip(chosen + (palette.shape[0] // 2), 0, palette.shape[0] - 1)
-        chosen = np.where(sign < 0, darker, chosen)
-
     base = palette[chosen].astype(np.float32)
     strength = float(np.clip(palette_strength, 0.0, 1.0))
     mixed = strength * base + (1.0 - strength) * (region_rgb * 255.0)
+
+    sign = _polarity_sign(polarity, region_ids.shape)
+    pol = float(np.clip(polarity_strength, 0.0, 1.0))
+    if sign is not None and pol > 0.0:
+        # STFX regimes: +1 tiles lift in tone and warm toward ochre/terracotta,
+        # -1 tiles settle in tone and cool toward slate/patina. The tone gain
+        # is bounded (never below 0.7x) so the -1 regime keeps its detail.
+        s = sign.astype(np.float32)[:, :, None]
+        gain = 1.0 + s * (0.30 * pol)
+        warm = np.asarray([1.0, 0.35, -0.9], dtype=np.float32) * (38.0 * pol)
+        shifted = mixed * gain + s * warm
+        mixed = np.where(sign[:, :, None] != 0, np.clip(shifted, 0.0, 255.0), mixed)
 
     height01 = height_rgb[:, :, 0]
     patina = np.clip((1.0 - height01) * 1.5 - 0.5, 0.0, 1.0)
