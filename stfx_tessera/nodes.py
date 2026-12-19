@@ -385,8 +385,279 @@ class TesseraControlSchedule:
         )
 
 
+
+class TesseraHierarchyMasks:
+    """Synthesise multi-level STFX hierarchy and Spectre supertile masks."""
+
+    @classmethod
+    def INPUT_TYPES(cls) -> dict[str, Any]:
+        return {
+            "required": {
+                "width": ("INT", {"default": 1024, "min": 64, "max": 4096, "step": 8}),
+                "height": ("INT", {"default": 1024, "min": 64, "max": 4096, "step": 8}),
+                "depth": ("INT", {"default": 3, "min": 0, "max": 6, "step": 1}),
+                "root_label": (list(METATILE_LABELS),),
+                "boundary": (["Tile(1,1)", "Spectre curved"],),
+                "tile_gap": ("FLOAT", {"default": 0.0, "min": 0.0, "max": 0.5, "step": 0.01}),
+                "odu_group": (list(ODU_GROUP_LABELS.values()),),
+                "text": ("STRING", {"default": "", "multiline": True}),
+                "seed": ("INT", {"default": 1337, "min": 0, "max": 0x7FFFFFFF}),
+                "coupling_mode": (["hierarchy", "spatial"],),
+                "group_depth": ("INT", {"default": 1, "min": 0, "max": 6, "step": 1}),
+                "fit_mode": (["cover", "contain"],),
+                "seam_feather_px": ("FLOAT", {"default": 0.0, "min": 0.0, "max": 32.0, "step": 0.5}),
+            }
+        }
+
+    RETURN_TYPES = ("MASK", "MASK", "MASK", "MASK", "MASK", "MASK", "IMAGE", "IMAGE", "STRING")
+    RETURN_NAMES = (
+        "polarity_pos_mask",
+        "polarity_neg_mask",
+        "tension_mask",
+        "harmony_mask",
+        "supertile_seam_mask",
+        "heteropolar_seam_mask",
+        "coarse_polarity",
+        "control_hint",
+        "metadata",
+    )
+    FUNCTION = "generate"
+    CATEGORY = CATEGORY
+
+    def generate(
+        self,
+        width: int,
+        height: int,
+        depth: int,
+        root_label: str,
+        boundary: str,
+        tile_gap: float,
+        odu_group: str,
+        text: str,
+        seed: int,
+        coupling_mode: str,
+        group_depth: int,
+        fit_mode: str = "cover",
+        seam_feather_px: float = 0.0,
+    ):
+        from .hierarchy import synthesise_hierarchy_maps
+
+        hmaps = synthesise_hierarchy_maps(
+            width=int(width),
+            height=int(height),
+            depth=int(depth),
+            root_label=str(root_label),
+            curved=str(boundary) == "Spectre curved",
+            tile_gap=float(tile_gap),
+            odu_group=str(odu_group),
+            text=str(text),
+            text_seed=int(seed),
+            coupling_mode=str(coupling_mode),
+            group_depth=int(group_depth),
+            fit_mode=str(fit_mode),
+            seam_feather_px=float(seam_feather_px),
+        )
+        return (
+            to_comfy_mask(hmaps.polarity_pos_mask),
+            to_comfy_mask(hmaps.polarity_neg_mask),
+            to_comfy_mask(hmaps.tension_mask),
+            to_comfy_mask(hmaps.harmony_mask),
+            to_comfy_mask(hmaps.supertile_seam_mask),
+            to_comfy_mask(hmaps.heteropolar_seam_mask),
+            to_comfy_image(hmaps.coarse_polarity),
+            to_comfy_image(hmaps.control_hint),
+            hmaps.metadata_json(),
+        )
+
+
+class TesseraIbejiConditioning:
+    """Bind bipolar Ìbejì prompts to STFX polarity and seam masks."""
+
+    @classmethod
+    def INPUT_TYPES(cls) -> dict[str, Any]:
+        from .ibeji_conditioning import COND_AREA_MODES
+
+        return {
+            "required": {
+                "positive_pole": ("CONDITIONING",),
+                "negative_pole": ("CONDITIONING",),
+                "polarity_pos_mask": ("MASK",),
+                "polarity_neg_mask": ("MASK",),
+                "strength": ("FLOAT", {"default": 1.0, "min": 0.0, "max": 2.0, "step": 0.01}),
+                "feather_px": ("FLOAT", {"default": 4.0, "min": 0.0, "max": 64.0, "step": 0.5}),
+                "set_cond_area": (list(COND_AREA_MODES),),
+            },
+            "optional": {
+                "seam_conditioning": ("CONDITIONING",),
+                "seam_mask": ("MASK",),
+                "seam_strength": ("FLOAT", {"default": 0.75, "min": 0.0, "max": 2.0, "step": 0.01}),
+                "tension_mask": ("MASK",),
+                "tension_boost": ("FLOAT", {"default": 0.0, "min": 0.0, "max": 1.0, "step": 0.01}),
+            },
+        }
+
+    RETURN_TYPES = ("CONDITIONING",)
+    RETURN_NAMES = ("conditioning",)
+    FUNCTION = "apply"
+    CATEGORY = CATEGORY
+
+    def apply(
+        self,
+        positive_pole,
+        negative_pole,
+        polarity_pos_mask,
+        polarity_neg_mask,
+        strength: float,
+        feather_px: float,
+        set_cond_area: str,
+        seam_conditioning=None,
+        seam_mask=None,
+        seam_strength: float = 0.75,
+        tension_mask=None,
+        tension_boost: float = 0.0,
+    ):
+        from .ibeji_conditioning import apply_ibeji_conditioning
+
+        cond = apply_ibeji_conditioning(
+            positive_pole=positive_pole,
+            negative_pole=negative_pole,
+            polarity_pos_mask=polarity_pos_mask,
+            polarity_neg_mask=polarity_neg_mask,
+            strength=float(strength),
+            feather_px=float(feather_px),
+            set_cond_area=str(set_cond_area),
+            seam_conditioning=seam_conditioning,
+            seam_mask=seam_mask,
+            seam_strength=float(seam_strength),
+            tension_mask=tension_mask,
+            tension_boost=float(tension_boost),
+        )
+        return (cond,)
+
+
+class TesseraLatentGuide:
+    """Spatially guide or blend Ìbejì latents of any channel count."""
+
+    @classmethod
+    def INPUT_TYPES(cls) -> dict[str, Any]:
+        from .ibeji_conditioning import LATENT_GUIDE_MODES
+
+        return {
+            "required": {
+                "latent_pos": ("LATENT",),
+                "polarity_pos_mask": ("MASK",),
+                "mode": (list(LATENT_GUIDE_MODES),),
+                "strength": ("FLOAT", {"default": 0.5, "min": 0.0, "max": 1.0, "step": 0.01}),
+                "feather_px": ("FLOAT", {"default": 2.0, "min": 0.0, "max": 32.0, "step": 0.5}),
+            },
+            "optional": {
+                "latent_neg": ("LATENT",),
+                "tension_mask": ("MASK",),
+                "seam_mask": ("MASK",),
+                "set_noise_mask": ("BOOLEAN", {"default": False}),
+            },
+        }
+
+    RETURN_TYPES = ("LATENT",)
+    RETURN_NAMES = ("latent",)
+    FUNCTION = "guide"
+    CATEGORY = CATEGORY
+
+    def guide(
+        self,
+        latent_pos,
+        polarity_pos_mask,
+        mode: str,
+        strength: float,
+        feather_px: float,
+        latent_neg=None,
+        tension_mask=None,
+        seam_mask=None,
+        set_noise_mask: bool = False,
+    ):
+        from .ibeji_conditioning import guide_latent
+
+        out = guide_latent(
+            latent_pos=latent_pos,
+            polarity_pos_mask=polarity_pos_mask,
+            mode=str(mode),
+            strength=float(strength),
+            feather_px=float(feather_px),
+            latent_neg=latent_neg,
+            tension_mask=tension_mask,
+            seam_mask=seam_mask,
+            set_noise_mask=bool(set_noise_mask),
+        )
+        return (out,)
+
+
+class TesseraCompose:
+    """Optional style-neutral 2D Lab finishing node driven by STFX maps."""
+
+    @classmethod
+    def INPUT_TYPES(cls) -> dict[str, Any]:
+        from .compose import FILL_PROFILES, SEAM_PROFILES
+
+        return {
+            "required": {
+                "image": ("IMAGE",),
+                "polarity": ("IMAGE",),
+                "seam_soft": ("IMAGE",),
+                "seam_profile": (list(SEAM_PROFILES),),
+                "fill_profile": (list(FILL_PROFILES),),
+                "seam_strength": ("FLOAT", {"default": 0.55, "min": 0.0, "max": 1.0, "step": 0.01}),
+                "fill_strength": ("FLOAT", {"default": 0.60, "min": 0.0, "max": 1.0, "step": 0.01}),
+                "detail_preserve": ("FLOAT", {"default": 0.75, "min": 0.0, "max": 1.0, "step": 0.01}),
+            },
+            "optional": {
+                "tension_mask": ("MASK",),
+                "heteropolar_seam_mask": ("MASK",),
+                "region_id": ("IMAGE",),
+            },
+        }
+
+    RETURN_TYPES = ("IMAGE",)
+    RETURN_NAMES = ("image",)
+    FUNCTION = "compose"
+    CATEGORY = CATEGORY
+
+    def compose(
+        self,
+        image,
+        polarity,
+        seam_soft,
+        seam_profile: str,
+        fill_profile: str,
+        seam_strength: float,
+        fill_strength: float,
+        detail_preserve: float,
+        tension_mask=None,
+        heteropolar_seam_mask=None,
+        region_id=None,
+    ):
+        from .compose import compose_tessera
+
+        out = compose_tessera(
+            image=image,
+            polarity=polarity,
+            seam_soft=seam_soft,
+            seam_profile=str(seam_profile),
+            fill_profile=str(fill_profile),
+            seam_strength=float(seam_strength),
+            fill_strength=float(fill_strength),
+            detail_preserve=float(detail_preserve),
+            tension_mask=tension_mask,
+            heteropolar_seam_mask=heteropolar_seam_mask,
+            region_id=region_id,
+        )
+        return (to_comfy_image(out),)
+
 NODE_CLASS_MAPPINGS = {
     "TesseraSpectreMaps": TesseraSpectreMaps,
+    "TesseraHierarchyMasks": TesseraHierarchyMasks,
+    "TesseraIbejiConditioning": TesseraIbejiConditioning,
+    "TesseraLatentGuide": TesseraLatentGuide,
+    "TesseraCompose": TesseraCompose,
     "TesseraTerrachroma": TesseraTerrachroma,
     "TesseraCrackle": TesseraCrackle,
     "TesseraNarrativeMaps": TesseraNarrativeMaps,
@@ -396,6 +667,10 @@ NODE_CLASS_MAPPINGS = {
 
 NODE_DISPLAY_NAME_MAPPINGS = {
     "TesseraSpectreMaps": "STFX Tessera / Spectre Maps",
+    "TesseraHierarchyMasks": "STFX Tessera / Hierarchy Masks",
+    "TesseraIbejiConditioning": "STFX Tessera / Ìbejì Conditioning",
+    "TesseraLatentGuide": "STFX Tessera / Latent Guide",
+    "TesseraCompose": "STFX Tessera / Compose",
     "TesseraTerrachroma": "STFX Tessera / Terrachroma",
     "TesseraCrackle": "STFX Tessera / Crackle",
     "TesseraNarrativeMaps": "STFX Tessera / Narrative Maps",

@@ -1,0 +1,281 @@
+{
+  "1": {
+    "class_type": "CheckpointLoaderSimple",
+    "inputs": {
+      "ckpt_name": "sd_xl_base_1.0.safetensors"
+    },
+    "_meta": {
+      "title": "Load Checkpoint"
+    }
+  },
+  "2": {
+    "class_type": "TesseraHierarchyMasks",
+    "inputs": {
+      "width": 1024,
+      "height": 1024,
+      "depth": 3,
+      "root_label": "Delta",
+      "boundary": "Tile(1,1)",
+      "tile_gap": 0,
+      "odu_group": "Primary (Ogbe / Oyeku / Iwori / Odi)",
+      "text": "",
+      "seed": 1337,
+      "coupling_mode": "hierarchy",
+      "group_depth": 1,
+      "fit_mode": "cover",
+      "seam_feather_px": 2
+    },
+    "_meta": {
+      "title": "STFX Tessera / Hierarchy Masks"
+    }
+  },
+  "3": {
+    "class_type": "CLIPTextEncode",
+    "inputs": {
+      "clip": [
+        "1",
+        1
+      ],
+      "text": "warm sunlit ochre limestone architecture, crisp bevelled masonry, calm chiaroscuro"
+    },
+    "_meta": {
+      "title": "Positive Pole (+1) Prompt"
+    }
+  },
+  "4": {
+    "class_type": "CLIPTextEncode",
+    "inputs": {
+      "clip": [
+        "1",
+        1
+      ],
+      "text": "cool mineral slate stone architecture, deep shaded planes, quiet matte surfaces"
+    },
+    "_meta": {
+      "title": "Negative Pole (-1) Prompt"
+    }
+  },
+  "5": {
+    "class_type": "CLIPTextEncode",
+    "inputs": {
+      "clip": [
+        "1",
+        1
+      ],
+      "text": "razor-thin luminous mineral seam catching directional architectural light"
+    },
+    "_meta": {
+      "title": "Heteropolar Seam Prompt"
+    }
+  },
+  "6": {
+    "class_type": "CLIPTextEncode",
+    "inputs": {
+      "clip": [
+        "1",
+        1
+      ],
+      "text": "low quality, blurry, flat overlay, noisy artefacts"
+    },
+    "_meta": {
+      "title": "Negative Prompt"
+    }
+  },
+  "7": {
+    "class_type": "TesseraIbejiConditioning",
+    "inputs": {
+      "positive_pole": [
+        "3",
+        0
+      ],
+      "negative_pole": [
+        "4",
+        0
+      ],
+      "polarity_pos_mask": [
+        "2",
+        0
+      ],
+      "polarity_neg_mask": [
+        "2",
+        1
+      ],
+      "strength": 1,
+      "feather_px": 6,
+      "set_cond_area": "default",
+      "seam_conditioning": [
+        "5",
+        0
+      ],
+      "seam_mask": [
+        "2",
+        5
+      ],
+      "seam_strength": 0.75,
+      "tension_mask": [
+        "2",
+        2
+      ],
+      "tension_boost": 0.25
+    },
+    "_meta": {
+      "title": "STFX Tessera / Ìbejì Conditioning"
+    }
+  },
+  "8": {
+    "class_type": "EmptyLatentImage",
+    "inputs": {
+      "width": 1024,
+      "height": 1024,
+      "batch_size": 1
+    },
+    "_meta": {
+      "title": "Empty Latent Image"
+    }
+  },
+  "9": {
+    "class_type": "TesseraLatentGuide",
+    "inputs": {
+      "latent_pos": [
+        "8",
+        0
+      ],
+      "polarity_pos_mask": [
+        "2",
+        0
+      ],
+      "mode": "tension_detail_boost",
+      "strength": 0.35,
+      "feather_px": 2,
+      "tension_mask": [
+        "2",
+        2
+      ],
+      "seam_mask": [
+        "2",
+        5
+      ],
+      "set_noise_mask": false
+    },
+    "_meta": {
+      "title": "STFX Tessera / Latent Guide"
+    }
+  },
+  "10": {
+    "class_type": "KSampler",
+    "inputs": {
+      "model": [
+        "1",
+        0
+      ],
+      "positive": [
+        "7",
+        0
+      ],
+      "negative": [
+        "6",
+        0
+      ],
+      "latent_image": [
+        "9",
+        0
+      ],
+      "seed": 1337,
+      "steps": 28,
+      "cfg": 6.5,
+      "sampler_name": "dpmpp_2m",
+      "scheduler": "karras",
+      "denoise": 1
+    },
+    "_meta": {
+      "title": "KSampler"
+    }
+  },
+  "11": {
+    "class_type": "VAEDecode",
+    "inputs": {
+      "samples": [
+        "10",
+        0
+      ],
+      "vae": [
+        "1",
+        2
+      ]
+    },
+    "_meta": {
+      "title": "VAE Decode"
+    }
+  },
+  "12": {
+    "class_type": "TesseraSpectreMaps",
+    "inputs": {
+      "width": 1024,
+      "height": 1024,
+      "depth": 3,
+      "root_label": "Delta",
+      "boundary": "Tile(1,1)",
+      "tile_gap": 0,
+      "odu_group": "Primary (Ogbe / Oyeku / Iwori / Odi)",
+      "text": "",
+      "seed": 1337,
+      "coupling_mode": "hierarchy",
+      "polarity_scale": "fine",
+      "group_depth": 1,
+      "fit_mode": "cover"
+    },
+    "_meta": {
+      "title": "STFX Tessera / Spectre Maps (Optional Compose Inputs)"
+    }
+  },
+  "13": {
+    "class_type": "TesseraCompose",
+    "inputs": {
+      "image": [
+        "11",
+        0
+      ],
+      "polarity": [
+        "12",
+        1
+      ],
+      "seam_soft": [
+        "12",
+        4
+      ],
+      "seam_profile": "recessed_groove",
+      "fill_profile": "tonal_drift",
+      "seam_strength": 0.35,
+      "fill_strength": 0.3,
+      "detail_preserve": 0.85,
+      "tension_mask": [
+        "2",
+        2
+      ],
+      "heteropolar_seam_mask": [
+        "2",
+        5
+      ],
+      "region_id": [
+        "12",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "STFX Tessera / Compose (Optional 2D Finish)"
+    }
+  },
+  "14": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "filename_prefix": "stfx_tessera_ibeji",
+      "images": [
+        "13",
+        0
+      ]
+    },
+    "_meta": {
+      "title": "Save Image"
+    }
+  }
+}
