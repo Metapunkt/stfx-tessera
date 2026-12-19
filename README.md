@@ -72,6 +72,17 @@ The root `__init__.py` exports `NODE_CLASS_MAPPINGS` and `NODE_DISPLAY_NAME_MAPP
 
 Load the JSON from ComfyUI's API format, or queue it with the ComfyUI prompt API.
 
+
+## STFX Hierarchy, Ìbejì Conditioning & Latent Guidance
+
+Four nodes expose STFX's recursive multi-level lineage and Spectre supertile clustering directly to ComfyUI's generative sampler:
+
+- **`TesseraHierarchyMasks`** (`stfx_tessera/hierarchy.py`) — synthesises exact Ìbejì bipolar masks (`polarity_pos_mask` and `polarity_neg_mask`), parent-child lineage `tension_mask` (where fine polarity inverts its coarse ancestor) and `harmony_mask` (where fine and coarse agree), Spectre `supertile_seam_mask` (`group_depth` boundaries), `heteropolar_seam_mask` (strictly `+1` meeting `-1`), `coarse_polarity` visualisation, a ControlNet-ready `control_hint`, and a JSON metadata sidecar.
+- **`TesseraIbejiConditioning`** (`stfx_tessera/ibeji_conditioning.py`) — native ComfyUI `CONDITIONING` regional masking for dual-prompt Ìbejì generation (`positive_pole`, `negative_pole`, optional `seam_conditioning`, and optional `tension_mask` modulation) without mutating upstream conditioning entries.
+- **`TesseraLatentGuide`** (`stfx_tessera/ibeji_conditioning.py`) — native `LATENT` spatial blending and modulation (`ibeji_dual_blend`, `polarity_bias`, `tension_detail_boost`, `seam_attenuate`) supporting any channel count (4-channel SD1.5/SDXL and 16-channel Flux/SD3), with optional `noise_mask` attachment.
+- **`TesseraCompose`** (`stfx_tessera/compose.py`) — optional, strictly style-neutral 2D CIE Lab frequency-separated finishing node with orthogonal `seam_profile × fill_profile` controls (`recessed_groove`, `bevel_step`, `raised_ridge`, `luminous_filament`, `capillary_rim` × `tonal_drift`, `polarity_glaze`, `directional_grain`, `planar_relief`, `soft_coalescence`).
+
+See `workflows/stfx_tessera_ibeji_conditioning.json` for a complete native ComfyUI API workflow wiring `TesseraHierarchyMasks` → `TesseraIbejiConditioning` + `TesseraLatentGuide` → `KSampler` → optional `TesseraCompose`.
 ## Tests
 
 ```bash
