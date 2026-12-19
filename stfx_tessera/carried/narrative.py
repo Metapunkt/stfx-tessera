@@ -229,7 +229,7 @@ def synthesise_narrative_maps(
     height: int = 768,
     byte_map_mode: str = "scanline",
     semantic_layout: str = "narrative_flow",
-    semantic_blur_radius: int = 28,
+    semantic_blur_radius: int = 128,
     semantic_strength: float = 1.0,
     edge_threshold: float = 0.22,
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray, str]:
@@ -307,8 +307,8 @@ def apply_narrative_grade(
     *,
     grade_mode: str = "chroma_only",
     strength: float = 0.35,
-    hue_strength: float = 0.35,
-    sat_strength: float = 0.25,
+    hue_strength: float = 0.12,
+    sat_strength: float = 0.18,
     luma_strength: float = 0.35,
     luma_bound: float = 0.07,
 ) -> np.ndarray:

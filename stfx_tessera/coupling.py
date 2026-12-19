@@ -20,7 +20,7 @@ from typing import Any, Sequence
 
 import numpy as np
 import stfx_core
-from stfx_core import CDCPState, Seed, cell_at, cell_at_address, expand_seed_matrix, row_at_address
+from stfx_core import CDCPState, Seed, cell_at, seed_complement_closed, cell_at_address, expand_seed_matrix, row_at_address
 
 from .geometry.spectre import SpectrePatch, SpectreTile
 
@@ -249,14 +249,51 @@ def couple_patch(
     return results
 
 
+def verify_ibeji_complementarity(polarity_pm1: np.ndarray, complement_pm1: np.ndarray) -> dict[str, Any]:
+    """Verify the rendered Ibeji complement against the tile polarity field.
+
+    STFX complementarity on the canvas means: every occupied pixel carries a
+    +/-1 sign, its twin carries the opposite sign (p + q == 0), background
+    stays 0 in both, and both regimes are present. Any violation is counted.
+    """
+    p = np.asarray(polarity_pm1, dtype=np.int16)
+    q = np.asarray(complement_pm1, dtype=np.int16)
+    if p.shape != q.shape:
+        return {"verified": False, "reason": "shape mismatch", "violations": -1}
+    occupied = p != 0
+    bad_sign = int(np.sum(occupied & ~np.isin(p, (-1, 1))))
+    bad_twin = int(np.sum(occupied & (p + q != 0)))
+    bad_background = int(np.sum(~occupied & (q != 0)))
+    positive = int(np.sum(p > 0))
+    negative = int(np.sum(p < 0))
+    violations = bad_sign + bad_twin + bad_background
+    return {
+        "verified": bool(violations == 0 and positive > 0 and negative > 0),
+        "violations": violations,
+        "positive_pixels": positive,
+        "negative_pixels": negative,
+    }
+
+
 def closure_summary(seed: Seed, depth: int) -> dict[str, Any]:
-    """Summarise the expanded field with ``stfx_core.CDCPState``."""
+    """Summarise the expanded field with stfx_core.CDCPState.
+
+    stats["complementarity_verified"] is stfx_core's row-twin closure of the
+    expanded seed field (Theorem 2). It only holds when the seed itself is
+    complement-closed, so non-closed Odu seeds (e.g. "Transitional")
+    correctly report False there. That is a property of the seed field, not
+    of the Tessera Ibeji complement, which maps.synthesise_maps verifies
+    separately and reports as closure["complementarity_verified"].
+    """
     state = CDCPState(seed=seed, depth=int(depth))
     stats = state.stats() if hasattr(state, "stats") else {}
     theorems = state.verify_theorems() if hasattr(state, "verify_theorems") else {}
+    closed = bool(seed_complement_closed(seed.as_list())) if hasattr(seed, "as_list") else None
     return {
         "depth": int(depth),
         "stats": stats,
         "theorems": theorems,
         "seed_label": seed.label() if hasattr(seed, "label") else "",
+        "seed_complement_closed": closed,
+        "field_row_twin_closure": bool(stats.get("complementarity_verified", False)),
     }

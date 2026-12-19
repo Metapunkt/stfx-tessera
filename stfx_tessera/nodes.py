@@ -43,7 +43,10 @@ class TesseraSpectreMaps:
                 "coupling_mode": (["hierarchy", "spatial"],),
                 "polarity_scale": (["fine", "coarse", "multiscale"],),
                 "group_depth": ("INT", {"default": 0, "min": 0, "max": 6, "step": 1}),
-            }
+            },
+            "optional": {
+                "fit_mode": (["cover", "contain"],),
+            },
         }
 
     RETURN_TYPES = ("IMAGE", "IMAGE", "IMAGE", "IMAGE", "IMAGE", "MASK", "STRING")
@@ -73,6 +76,7 @@ class TesseraSpectreMaps:
         coupling_mode: str,
         polarity_scale: str,
         group_depth: int,
+        fit_mode: str = "cover",
     ):
         # Imported here so node discovery does not require a synthesis run.
         # ``synthesise_maps`` itself imports ``stfx_core``.
@@ -91,6 +95,7 @@ class TesseraSpectreMaps:
             coupling_mode=str(coupling_mode),
             polarity_scale=str(polarity_scale),
             group_depth=int(group_depth),
+            fit_mode=str(fit_mode),
         )
         return (
             to_comfy_image(maps.region_id),
@@ -120,6 +125,7 @@ class TesseraTerrachroma:
             },
             "optional": {
                 "polarity": ("IMAGE",),
+                "polarity_strength": ("FLOAT", {"default": 0.6, "min": 0.0, "max": 1.0, "step": 0.01}),
             },
         }
 
@@ -138,6 +144,7 @@ class TesseraTerrachroma:
         shade_strength: float,
         accent_probability: float,
         polarity=None,
+        polarity_strength: float = 0.6,
     ):
         surface = render_terrachroma(
             region_id_map,
@@ -148,6 +155,7 @@ class TesseraTerrachroma:
             shade_strength=float(shade_strength),
             accent_probability=float(accent_probability),
             polarity=polarity,
+            polarity_strength=float(polarity_strength),
         )
         return (to_comfy_image(surface),)
 
@@ -215,7 +223,7 @@ class TesseraNarrativeMaps:
                 "height": ("INT", {"default": 768, "min": 64, "max": 4096, "step": 8}),
                 "byte_map_mode": (["scanline", "byte_grid_16x16"],),
                 "semantic_layout": (["narrative_flow", "hash_scatter"],),
-                "semantic_blur_radius": ("INT", {"default": 28, "min": 0, "max": 256, "step": 1}),
+                "semantic_blur_radius": ("INT", {"default": 128, "min": 0, "max": 256, "step": 1}),
                 "semantic_strength": ("FLOAT", {"default": 1.0, "min": 0.1, "max": 4.0, "step": 0.05}),
                 "edge_threshold": ("FLOAT", {"default": 0.22, "min": 0.01, "max": 0.99, "step": 0.01}),
             }
@@ -269,8 +277,8 @@ class TesseraNarrativeGrade:
                 "semantic_field_map": ("IMAGE",),
                 "grade_mode": (["chroma_only", "luma_curve_only", "chroma+luma_bounded", "off"],),
                 "strength": ("FLOAT", {"default": 0.35, "min": 0.0, "max": 1.0, "step": 0.01}),
-                "hue_strength": ("FLOAT", {"default": 0.35, "min": 0.0, "max": 1.0, "step": 0.01}),
-                "sat_strength": ("FLOAT", {"default": 0.25, "min": 0.0, "max": 1.0, "step": 0.01}),
+                "hue_strength": ("FLOAT", {"default": 0.12, "min": 0.0, "max": 1.0, "step": 0.01}),
+                "sat_strength": ("FLOAT", {"default": 0.18, "min": 0.0, "max": 1.0, "step": 0.01}),
                 "luma_strength": ("FLOAT", {"default": 0.35, "min": 0.0, "max": 1.0, "step": 0.01}),
                 "luma_bound": ("FLOAT", {"default": 0.07, "min": 0.0, "max": 0.25, "step": 0.005}),
             }

@@ -102,16 +102,16 @@ def compute_control_schedule(
     polarity_start = seam_start_c
 
     return {
-        "seam_strength": float(seam_strength),
-        "seam_start": float(seam_start_c),
-        "seam_end": float(_clamp(seam_end, seam_start_c, 1.0)),
-        "micro_strength": float(micro_strength),
-        "micro_start": float(micro_start_c),
-        "micro_end": float(_clamp(micro_end, micro_start_c, 1.0)),
-        "narrative_strength": float(narrative_strength),
-        "narrative_start": float(narrative_start),
-        "narrative_end": float(_clamp(narrative_end, narrative_start, 1.0)),
-        "polarity_strength": float(polarity_strength),
-        "polarity_start": float(polarity_start),
-        "polarity_end": float(_clamp(polarity_end, polarity_start, 1.0)),
+        "seam_strength": round(float(seam_strength), 4),
+        "seam_start": round(float(seam_start_c), 4),
+        "seam_end": round(float(_clamp(seam_end, seam_start_c, 1.0)), 4),
+        "micro_strength": round(float(micro_strength), 4),
+        "micro_start": round(float(micro_start_c), 4),
+        "micro_end": round(float(_clamp(micro_end, micro_start_c, 1.0)), 4),
+        "narrative_strength": round(float(narrative_strength), 4),
+        "narrative_start": round(float(narrative_start), 4),
+        "narrative_end": round(float(_clamp(narrative_end, narrative_start, 1.0)), 4),
+        "polarity_strength": round(float(polarity_strength), 4),
+        "polarity_start": round(float(polarity_start), 4),
+        "polarity_end": round(float(_clamp(polarity_end, polarity_start, 1.0)), 4),
     }

@@ -17,7 +17,13 @@ from typing import Any, Optional
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 
-from .coupling import CouplingMode, PolarityScale, closure_summary, couple_patch
+from .coupling import (
+    CouplingMode,
+    PolarityScale,
+    closure_summary,
+    couple_patch,
+    verify_ibeji_complementarity,
+)
 from .geometry.spectre import SpectrePatch, build_spectre_patch, patch_bounds
 from .polarity import (
     ibeji_complement_field,
@@ -48,19 +54,92 @@ class TesseraMaps:
         return json.dumps(self.metadata, ensure_ascii=False, sort_keys=True)
 
 
+FIT_MODES = ("cover", "contain")
+
+
+def _cover_window(
+    polygons: list[np.ndarray],
+    aspect: float,
+    resolution: int = 768,
+    safety: float = 0.985,
+) -> tuple[float, np.ndarray]:
+    """Find the largest axis-aligned window of the given aspect inside the patch.
+
+    Returns (window_width, window_centre) in patch coordinates. The patch
+    union is rasterised, eroded by one pixel, and searched with an integral
+    image; among maximal windows the one nearest the patch centre wins.
+    """
+    minimum, maximum = patch_bounds(polygons)
+    span = np.maximum(maximum - minimum, 1e-9)
+    px = float(resolution) / float(max(span[0], span[1]))
+    cols = int(np.ceil(span[0] * px)) + 2
+    rows = int(np.ceil(span[1] * px)) + 2
+    canvas = Image.new("L", (cols, rows), 0)
+    draw = ImageDraw.Draw(canvas)
+    for polygon in polygons:
+        pts = [(float((x - minimum[0]) * px) + 1.0, float((maximum[1] - y) * px) + 1.0) for x, y in polygon]
+        draw.polygon(pts, fill=255, outline=255)
+    canvas = canvas.filter(ImageFilter.MinFilter(3))
+    inside = (np.asarray(canvas) > 0).astype(np.int64)
+    integral = np.zeros((rows + 1, cols + 1), dtype=np.int64)
+    integral[1:, 1:] = inside.cumsum(0).cumsum(1)
+
+    def windows(h: int) -> Optional[tuple[int, int, int, int]]:
+        w = max(1, int(round(h * aspect)))
+        if h > rows or w > cols:
+            return None
+        sums = integral[h:, w:] - integral[:-h, w:] - integral[h:, :-w] + integral[:-h, :-w]
+        ok = np.argwhere(sums == h * w)
+        if ok.size == 0:
+            return None
+        cy = ok[:, 0] + h * 0.5
+        cx = ok[:, 1] + w * 0.5
+        best = int(np.argmin((cy - rows * 0.5) ** 2 + (cx - cols * 0.5) ** 2))
+        return int(ok[best, 0]), int(ok[best, 1]), h, w
+
+    lo, hi, found = 1, rows, None
+    while lo <= hi:
+        mid = (lo + hi) // 2
+        hit = windows(mid)
+        if hit is not None:
+            found, lo = hit, mid + 1
+        else:
+            hi = mid - 1
+    if found is None:
+        raise ValueError("Spectre patch too small to cover the canvas")
+    top, left, h, w = found
+    centre = np.array(
+        [minimum[0] + (left + w * 0.5 - 1.0) / px, maximum[1] - (top + h * 0.5 - 1.0) / px],
+        dtype=np.float64,
+    )
+    return float(w) / px * float(safety), centre
+
+
 def _fit_polygons(
     polygons: list[np.ndarray],
     width: int,
     height: int,
     margin: float,
+    fit_mode: str = "contain",
 ) -> list[np.ndarray]:
-    """Scale and centre polygons in image coordinates, flipping y to y-down."""
-    minimum, maximum = patch_bounds(polygons)
-    span = np.maximum(maximum - minimum, 1e-9)
-    usable_w = max(1.0, float(width) - 2.0 * margin)
-    usable_h = max(1.0, float(height) - 2.0 * margin)
-    scale = min(usable_w / float(span[0]), usable_h / float(span[1]))
-    centre = (minimum + maximum) * 0.5
+    """Scale and centre polygons in image coordinates, flipping y to y-down.
+
+    "contain" shows the whole finite patch silhouette inside the margin.
+    "cover" zooms into the largest canvas-shaped window that lies wholly
+    inside the patch, so every pixel falls on a Spectre tile.
+    """
+    if fit_mode not in FIT_MODES:
+        raise ValueError(f"fit_mode must be one of {FIT_MODES}, got {fit_mode!r}")
+    if fit_mode == "cover":
+        window_w, centre = _cover_window(polygons, float(width) / float(height))
+        scale = float(width) / window_w
+    else:
+        minimum, maximum = patch_bounds(polygons)
+        span = np.maximum(maximum - minimum, 1e-9)
+        usable_w = max(1.0, float(width) - 2.0 * margin)
+        usable_h = max(1.0, float(height) - 2.0 * margin)
+        scale = min(usable_w / float(span[0]), usable_h / float(span[1]))
+        centre = (minimum + maximum) * 0.5
     fitted: list[np.ndarray] = []
     for polygon in polygons:
         shifted = (polygon - centre) * scale
@@ -149,6 +228,7 @@ def synthesise_maps(
     expansion_depth: Optional[int] = None,
     group_depth: int = 0,
     samples_per_edge: int = 8,
+    fit_mode: str = "cover",
 ) -> TesseraMaps:
     """Synthesise the full Spectre × STFX map set.
 
@@ -183,7 +263,7 @@ def synthesise_maps(
     )
 
     polygons = [tile.boundary(samples_per_edge=samples_per_edge) for tile in patch.tiles]
-    fitted = _fit_polygons(polygons, width, height, float(margin))
+    fitted = _fit_polygons(polygons, width, height, float(margin), str(fit_mode))
     region_labels = _cluster_labels(patch, int(group_depth))
     label = _raster_labels(fitted, region_labels, width, height)
 
@@ -214,6 +294,11 @@ def synthesise_maps(
     negative = int(np.sum(polarity_pm1 < 0))
     unique_regions = int(np.unique(label[label > 0]).size) if np.any(label > 0) else 0
     expansion = int(expansion_depth) if expansion_depth is not None else max(1, int(depth))
+
+    closure = closure_summary(seed, expansion)
+    ibeji = verify_ibeji_complementarity(polarity_pm1, complement_pm1)
+    closure["ibeji"] = ibeji
+    closure["complementarity_verified"] = bool(ibeji["verified"])
 
     metadata: dict[str, Any] = {
         "schema_version": 1,
@@ -260,8 +345,9 @@ def synthesise_maps(
             }
             for index, tile in enumerate(patch.tiles[:12])
         ],
-        "closure": closure_summary(seed, expansion),
-        "canvas": {"width": width, "height": height},
+        "closure": closure,
+        "canvas": {"width": width, "height": height, "fit_mode": str(fit_mode)},
+        "coverage": float(mask.mean()),
         "mask_range": [float(mask.min()), float(mask.max())],
     }
 

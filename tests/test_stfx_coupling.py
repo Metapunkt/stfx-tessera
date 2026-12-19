@@ -120,6 +120,7 @@ def test_density_half_seed_does_not_collapse_regions() -> None:
         depth=2,
         odu_group="primary",
         coupling_mode="hierarchy",
+        fit_mode="contain",
     )
     ids = unpack_region_ids(maps.region_id)
     unique = np.unique(ids)
