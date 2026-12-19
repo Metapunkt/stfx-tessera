@@ -1,0 +1,32 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "stfx-tessera"
+version = "0.1.0"
+description = "Spectre tessellation coupled to STFX, with ComfyUI nodes. STFX follows Moyo Okediji's Artrithmetic. Spectre geometry follows David Smith, Joseph Samuel Myers, Craig S. Kaplan and Chaim Goodman-Strauss (2023)."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.11,<3.14"
+authors = [{ name = "STFX Tessera contributors" }]
+keywords = ["stfx", "spectre", "tessellation", "comfyui", "artrithmetic"]
+dependencies = [
+    "numpy",
+    "pillow",
+    "stfx-core @ git+https://github.com/Metapunkt/stfx@v0.1.0",
+]
+
+[project.optional-dependencies]
+comfy = ["torch"]
+dev = ["pytest", "shapely"]
+
+[project.urls]
+Homepage = "https://github.com/Metapunkt/stfx"
+
+[tool.setuptools.packages.find]
+include = ["stfx_tessera*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q --import-mode=importlib"
