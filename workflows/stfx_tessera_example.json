@@ -1,0 +1,112 @@
+{
+  "1": {
+    "class_type": "TesseraSpectreMaps",
+    "inputs": {
+      "width": 1024,
+      "height": 1024,
+      "depth": 3,
+      "root_label": "Delta",
+      "boundary": "Tile(1,1)",
+      "tile_gap": 0.0,
+      "odu_group": "Primary (Ogbe / Oyeku / Iwori / Odi)",
+      "text": "",
+      "seed": 1337,
+      "coupling_mode": "hierarchy",
+      "polarity_scale": "fine",
+      "group_depth": 0
+    },
+    "_meta": {
+      "title": "STFX Tessera / Spectre Maps"
+    }
+  },
+  "2": {
+    "class_type": "TesseraCrackle",
+    "inputs": {
+      "seam_edge_map": ["1", 4],
+      "seed": 1337,
+      "density": 0.52,
+      "blur_radius": 3,
+      "edge_threshold": 0.35,
+      "line_thickness": 2,
+      "seam_mode": "avoid",
+      "avoid_seams_px": 2,
+      "height_contrast": 0.95
+    },
+    "_meta": {
+      "title": "STFX Tessera / Crackle"
+    }
+  },
+  "3": {
+    "class_type": "TesseraTerrachroma",
+    "inputs": {
+      "region_id_map": ["1", 0],
+      "height_map": ["2", 1],
+      "polarity": ["1", 1],
+      "seed": 1337,
+      "palette_variant": "Terrachroma Classic",
+      "palette_strength": 0.82,
+      "shade_strength": 0.65,
+      "accent_probability": 0.04
+    },
+    "_meta": {
+      "title": "STFX Tessera / Terrachroma"
+    }
+  },
+  "4": {
+    "class_type": "TesseraNarrativeMaps",
+    "inputs": {
+      "text": "A quiet courtyard after rain.",
+      "seed": 1337,
+      "width": 1024,
+      "height": 1024,
+      "byte_map_mode": "scanline",
+      "semantic_layout": "narrative_flow",
+      "semantic_blur_radius": 28,
+      "semantic_strength": 1.0,
+      "edge_threshold": 0.22
+    },
+    "_meta": {
+      "title": "STFX Tessera / Narrative Maps"
+    }
+  },
+  "5": {
+    "class_type": "TesseraNarrativeGrade",
+    "inputs": {
+      "image": ["3", 0],
+      "byte_luma_map": ["4", 0],
+      "semantic_field_map": ["4", 1],
+      "grade_mode": "chroma_only",
+      "strength": 0.35,
+      "hue_strength": 0.35,
+      "sat_strength": 0.25,
+      "luma_strength": 0.35,
+      "luma_bound": 0.07
+    },
+    "_meta": {
+      "title": "STFX Tessera / Narrative Grade"
+    }
+  },
+  "6": {
+    "class_type": "TesseraControlSchedule",
+    "inputs": {
+      "seam_visibility": "architectural",
+      "preset": "neutral",
+      "prompt_priority": 0.6,
+      "seam_start": 0.0,
+      "micro_start": 0.0
+    },
+    "_meta": {
+      "title": "STFX Tessera / Control Schedule"
+    }
+  },
+  "7": {
+    "class_type": "SaveImage",
+    "inputs": {
+      "filename_prefix": "stfx_tessera",
+      "images": ["5", 0]
+    },
+    "_meta": {
+      "title": "Save Image"
+    }
+  }
+}
