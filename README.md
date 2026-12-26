@@ -10,7 +10,7 @@ Build an image out of patterns. **Grow** organises a field of cells. **Print** d
 
 ## Make a first print
 
-1. With ComfyUI stopped, clone this repository into `ComfyUI/custom_nodes/stfx-tessera`. Keep only one active copy of the node pack. For this preview, select the `release-preparation` branch until it is merged.
+1. With ComfyUI stopped, clone this repository into `ComfyUI/custom_nodes/stfx-tessera`. Keep only one active copy of the node pack.
 2. In that folder, with ComfyUI’s Python environment active, run `python -m pip install .` using Python 3.11–3.13 and Git. Start ComfyUI.
 3. Drag [G5.02 First print](workflows/studio/g5/G5.02/G5.02-First-print.json) from your checkout onto the canvas and queue it. No source image, model or checkpoint is needed.
 4. Look at the divisions before the ink. Change **family** from organic to coursed and run again. To keep the same geometry but change the drawing, change only **cut** on Print. Connect Save Image if you want to keep the result.
@@ -47,6 +47,15 @@ The standalone library also supports the earlier Spectre map pipeline. Spectre t
 STFX (Seed-to-Field Expansion) follows Moyo Okediji's *Artrithmetic*. Every expansion, complement, Odù signature and address lookup is imported from `stfx_core`. This package does not reimplement that kernel.
 
 The Spectre monotile and its nine-metatile substitution are due to David Smith, Joseph Samuel Myers, Craig S. Kaplan and Chaim Goodman-Strauss (2023), *A chiral aperiodic monotile*.
+
+## Two studies in Tessera-guided diffusion
+
+Both studies started from a Tessera drawing and used Juggernaut XL v9. These are the direct diffusion outputs, before any second Tessera impression.
+
+| Portrait in wash · G3.09 C | Arcade · G3.09 F |
+| --- | --- |
+| [![Portrait with closed eyes in indigo, rose and gold](docs/gallery/portrait.jpeg)](docs/gallery/portrait.jpeg) | [![An arched bridge among coral trees and pale green hills](docs/gallery/landscape.jpeg)](docs/gallery/landscape.jpeg) |
+| Fine strokes follow the closed eyelid and sweep past the temple. Along the neck, the same curves open into broad ribbons of indigo and rose. | The arches of an aqueduct become a winding road through a valley. Closely spaced lines trace the foreground slopes, then spread apart across the distant hills. |
 
 ## What it produces
 
@@ -132,3 +141,5 @@ The suite checks polygon overlap with Shapely, curved-edge interlocking, `stfx_c
 ## Licence
 
 MIT. See `LICENSE`.
+
+Copyright (c) 2026/2027 Ayodele Arigbabu
