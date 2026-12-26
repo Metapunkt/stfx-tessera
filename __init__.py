@@ -54,5 +54,8 @@ def _load_library_package() -> None:
 _load_library_package()
 
 from stfx_tessera.nodes import NODE_CLASS_MAPPINGS, NODE_DISPLAY_NAME_MAPPINGS
+from stfx_tessera._artist_help import install as _install_artist_help
+
+_install_artist_help(NODE_CLASS_MAPPINGS)
 
 __all__ = ["NODE_CLASS_MAPPINGS", "NODE_DISPLAY_NAME_MAPPINGS"]

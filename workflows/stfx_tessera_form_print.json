@@ -1,0 +1,46 @@
+{
+  "1": {
+    "class_type": "TesseraPatternField",
+    "inputs": {
+      "width": 1152,
+      "height": 1536,
+      "depth": 3,
+      "root_label": "Delta",
+      "odu_group": "Rhythmic (Ogunda / Osa / Ika / Oturupon)",
+      "text": "",
+      "text_seed": 0,
+      "bands": 4.0,
+      "bend": 1.0
+    }
+  },
+  "2": {
+    "class_type": "LoadImage",
+    "inputs": {"image": "g4-delta.png"},
+    "_meta": {"title": "Choose one source image"}
+  },
+  "3": {
+    "class_type": "TesseraFormPrint",
+    "inputs": {
+      "field": ["1", 0],
+      "image": ["2", 0],
+      "follow": 1.0,
+      "detail": 1.0,
+      "seams": 0.8
+    }
+  },
+  "4": {
+    "class_type": "PreviewImage",
+    "inputs": {"images": ["3", 0]},
+    "_meta": {"title": "Monochrome print"}
+  },
+  "5": {
+    "class_type": "PreviewImage",
+    "inputs": {"images": ["3", 1]},
+    "_meta": {"title": "Divisions only: no source shading or contour ink"}
+  },
+  "6": {
+    "class_type": "PreviewImage",
+    "inputs": {"images": ["3", 2]},
+    "_meta": {"title": "Linework: divisions with contour ink"}
+  }
+}

@@ -1,0 +1,1003 @@
+{
+	"id": "6b52f420-e6a7-54ba-84d5-928c698f3481",
+	"revision": 0,
+	"version": 0.4,
+	"last_node_id": 23,
+	"last_link_id": 12,
+	"nodes": [
+		{
+			"id": 1,
+			"title": "Two cell specimens",
+			"type": "LoadImage",
+			"order": 0,
+			"pos": [
+				0,
+				25
+			],
+			"size": [
+				315,
+				325
+			],
+			"mode": 0,
+			"flags": {},
+			"properties": {
+				"Node name for S&R": "LoadImage"
+			},
+			"inputs": [],
+			"outputs": [
+				{
+					"name": "IMAGE",
+					"type": "IMAGE",
+					"links": [
+						1,
+						4
+					]
+				},
+				{
+					"name": "MASK",
+					"type": "MASK",
+					"links": null
+				}
+			],
+			"widgets_values": [
+				"s2-pair.png",
+				"image"
+			],
+			"widgets_values_named": {
+				"image": "s2-pair.png"
+			}
+		},
+		{
+			"id": 2,
+			"title": "A   /   Off",
+			"type": "TesseraOduQuick",
+			"order": 1,
+			"pos": [
+				0,
+				395
+			],
+			"size": [
+				340,
+				232
+			],
+			"mode": 0,
+			"flags": {},
+			"properties": {
+				"Node name for S&R": "TesseraOduQuick"
+			},
+			"inputs": [],
+			"outputs": [
+				{
+					"name": "direction",
+					"type": "TESSERA_ODU",
+					"links": [
+						2
+					]
+				},
+				{
+					"name": "field",
+					"type": "IMAGE",
+					"links": null
+				},
+				{
+					"name": "listen_for",
+					"type": "STRING",
+					"links": null
+				}
+			],
+			"widgets_values": [
+				false,
+				"primary",
+				"marks",
+				1.0,
+				"portrait"
+			],
+			"widgets_values_named": {
+				"enabled": false,
+				"principal": "primary",
+				"job": "marks",
+				"strength": 1.0,
+				"frame": "portrait"
+			}
+		},
+		{
+			"id": 4,
+			"title": "Shared inputs   /   A",
+			"type": "TesseraPopulation",
+			"order": 2,
+			"pos": [
+				394,
+				25
+			],
+			"size": [
+				340,
+				500
+			],
+			"mode": 0,
+			"flags": {},
+			"properties": {
+				"Node name for S&R": "TesseraPopulation"
+			},
+			"inputs": [
+				{
+					"name": "sheet",
+					"type": "IMAGE",
+					"link": 1,
+					"shape": 7
+				},
+				{
+					"name": "image",
+					"type": "IMAGE",
+					"link": null,
+					"shape": 7
+				},
+				{
+					"name": "spatial_sheet",
+					"type": "IMAGE",
+					"link": null,
+					"shape": 7
+				},
+				{
+					"name": "direction",
+					"type": "TESSERA_ODU",
+					"link": 2,
+					"shape": 7
+				}
+			],
+			"outputs": [
+				{
+					"name": "population",
+					"type": "TESSERA_POPULATION",
+					"links": [
+						3
+					]
+				},
+				{
+					"name": "divisions_only",
+					"type": "IMAGE",
+					"links": null
+				},
+				{
+					"name": "hosts",
+					"type": "IMAGE",
+					"links": null
+				},
+				{
+					"name": "drawn_cells",
+					"type": "IMAGE",
+					"links": null
+				},
+				{
+					"name": "interpretation",
+					"type": "IMAGE",
+					"links": null
+				},
+				{
+					"name": "recipe",
+					"type": "STRING",
+					"links": null
+				}
+			],
+			"widgets_values": [
+				"paired",
+				68.0,
+				0.0,
+				3,
+				1.0,
+				0.7,
+				0.0,
+				0.85,
+				0.75,
+				"as drawn",
+				0.6,
+				"reserve"
+			],
+			"widgets_values_named": {
+				"structure": "paired",
+				"pitch": 68.0,
+				"feature_depth": 0.0,
+				"repair": 3,
+				"fidelity": 1.0,
+				"variation_limit": 0.7,
+				"turn": 0.0,
+				"guide_strength": 0.85,
+				"distribution": 0.75,
+				"cell_form": "as drawn",
+				"cell_amount": 0.6,
+				"openings": "reserve"
+			}
+		},
+		{
+			"id": 6,
+			"title": "A   /   Reference",
+			"type": "TesseraImpression",
+			"order": 3,
+			"pos": [
+				800,
+				25
+			],
+			"size": [
+				355,
+				978
+			],
+			"mode": 0,
+			"flags": {},
+			"properties": {
+				"Node name for S&R": "TesseraImpression"
+			},
+			"inputs": [
+				{
+					"name": "population",
+					"type": "TESSERA_POPULATION",
+					"link": 3
+				},
+				{
+					"name": "score",
+					"type": "TESSERA_COLOUR_SCORE",
+					"link": null,
+					"shape": 7
+				},
+				{
+					"name": "mark_sheet",
+					"type": "IMAGE",
+					"link": null,
+					"shape": 7
+				}
+			],
+			"outputs": [
+				{
+					"name": "print",
+					"type": "IMAGE",
+					"links": null
+				},
+				{
+					"name": "monochrome",
+					"type": "IMAGE",
+					"links": [
+						7
+					]
+				},
+				{
+					"name": "edges_only",
+					"type": "IMAGE",
+					"links": null
+				},
+				{
+					"name": "ink_plan",
+					"type": "IMAGE",
+					"links": null
+				},
+				{
+					"name": "paper_plan",
+					"type": "IMAGE",
+					"links": null
+				},
+				{
+					"name": "accents",
+					"type": "IMAGE",
+					"links": null
+				},
+				{
+					"name": "palette",
+					"type": "IMAGE",
+					"links": null
+				},
+				{
+					"name": "scaffold",
+					"type": "IMAGE",
+					"links": null
+				},
+				{
+					"name": "phrased",
+					"type": "IMAGE",
+					"links": null
+				},
+				{
+					"name": "first",
+					"type": "MASK",
+					"links": null
+				},
+				{
+					"name": "second",
+					"type": "MASK",
+					"links": null
+				},
+				{
+					"name": "return_weight",
+					"type": "MASK",
+					"links": null
+				},
+				{
+					"name": "recipe",
+					"type": "STRING",
+					"links": null
+				}
+			],
+			"widgets_values": [
+				"tonal",
+				"parallel",
+				"contour",
+				10.0,
+				0.74,
+				0.6,
+				false,
+				"tempered",
+				1.0,
+				0.85,
+				0.5,
+				0.45,
+				0.32,
+				0.0,
+				0.35,
+				0.0,
+				false,
+				2,
+				"even",
+				"all",
+				"ink",
+				"separate",
+				0,
+				false,
+				0.0
+			],
+			"widgets_values_named": {
+				"mode": "tonal",
+				"cut": "parallel",
+				"countercut": "contour",
+				"spacing": 10.0,
+				"complexity": 0.74,
+				"influence": 0.6,
+				"negotiation": false,
+				"paper": "tempered",
+				"mark_strength": 1.0,
+				"integrity": 0.85,
+				"memory": 0.5,
+				"countervoice": 0.45,
+				"rests": 0.32,
+				"exchange": 0.0,
+				"transition": 0.35,
+				"stroke_irregularity": 0.0,
+				"edges": false,
+				"edge_weight": 2,
+				"edge_character": "even",
+				"edge_scope": "all",
+				"edge_polarity": "ink",
+				"edge_budget": "separate",
+				"edge_clearance": 0,
+				"pareidolia_enabled": false,
+				"pareidolia": 0.0
+			}
+		},
+		{
+			"id": 3,
+			"title": "B   /   Change this",
+			"type": "TesseraOduQuick",
+			"order": 4,
+			"pos": [
+				0,
+				1045
+			],
+			"size": [
+				340,
+				232
+			],
+			"mode": 0,
+			"flags": {},
+			"properties": {
+				"Node name for S&R": "TesseraOduQuick"
+			},
+			"inputs": [],
+			"outputs": [
+				{
+					"name": "direction",
+					"type": "TESSERA_ODU",
+					"links": [
+						5
+					]
+				},
+				{
+					"name": "field",
+					"type": "IMAGE",
+					"links": [
+						10
+					]
+				},
+				{
+					"name": "listen_for",
+					"type": "STRING",
+					"links": null
+				}
+			],
+			"widgets_values": [
+				true,
+				"primary",
+				"marks",
+				1.0,
+				"portrait"
+			],
+			"widgets_values_named": {
+				"enabled": true,
+				"principal": "primary",
+				"job": "marks",
+				"strength": 1.0,
+				"frame": "portrait"
+			}
+		},
+		{
+			"id": 5,
+			"title": "Shared inputs   /   B",
+			"type": "TesseraPopulation",
+			"order": 5,
+			"pos": [
+				394,
+				675
+			],
+			"size": [
+				340,
+				500
+			],
+			"mode": 0,
+			"flags": {},
+			"properties": {
+				"Node name for S&R": "TesseraPopulation"
+			},
+			"inputs": [
+				{
+					"name": "sheet",
+					"type": "IMAGE",
+					"link": 4,
+					"shape": 7
+				},
+				{
+					"name": "image",
+					"type": "IMAGE",
+					"link": null,
+					"shape": 7
+				},
+				{
+					"name": "spatial_sheet",
+					"type": "IMAGE",
+					"link": null,
+					"shape": 7
+				},
+				{
+					"name": "direction",
+					"type": "TESSERA_ODU",
+					"link": 5,
+					"shape": 7
+				}
+			],
+			"outputs": [
+				{
+					"name": "population",
+					"type": "TESSERA_POPULATION",
+					"links": [
+						6
+					]
+				},
+				{
+					"name": "divisions_only",
+					"type": "IMAGE",
+					"links": [
+						11
+					]
+				},
+				{
+					"name": "hosts",
+					"type": "IMAGE",
+					"links": null
+				},
+				{
+					"name": "drawn_cells",
+					"type": "IMAGE",
+					"links": null
+				},
+				{
+					"name": "interpretation",
+					"type": "IMAGE",
+					"links": null
+				},
+				{
+					"name": "recipe",
+					"type": "STRING",
+					"links": null
+				}
+			],
+			"widgets_values": [
+				"paired",
+				68.0,
+				0.0,
+				3,
+				1.0,
+				0.7,
+				0.0,
+				0.85,
+				0.75,
+				"as drawn",
+				0.6,
+				"reserve"
+			],
+			"widgets_values_named": {
+				"structure": "paired",
+				"pitch": 68.0,
+				"feature_depth": 0.0,
+				"repair": 3,
+				"fidelity": 1.0,
+				"variation_limit": 0.7,
+				"turn": 0.0,
+				"guide_strength": 0.85,
+				"distribution": 0.75,
+				"cell_form": "as drawn",
+				"cell_amount": 0.6,
+				"openings": "reserve"
+			}
+		},
+		{
+			"id": 7,
+			"title": "B   /   Listen",
+			"type": "TesseraImpression",
+			"order": 6,
+			"pos": [
+				800,
+				1065
+			],
+			"size": [
+				355,
+				978
+			],
+			"mode": 0,
+			"flags": {},
+			"properties": {
+				"Node name for S&R": "TesseraImpression"
+			},
+			"inputs": [
+				{
+					"name": "population",
+					"type": "TESSERA_POPULATION",
+					"link": 6
+				},
+				{
+					"name": "score",
+					"type": "TESSERA_COLOUR_SCORE",
+					"link": null,
+					"shape": 7
+				},
+				{
+					"name": "mark_sheet",
+					"type": "IMAGE",
+					"link": null,
+					"shape": 7
+				}
+			],
+			"outputs": [
+				{
+					"name": "print",
+					"type": "IMAGE",
+					"links": null
+				},
+				{
+					"name": "monochrome",
+					"type": "IMAGE",
+					"links": [
+						8,
+						12
+					]
+				},
+				{
+					"name": "edges_only",
+					"type": "IMAGE",
+					"links": null
+				},
+				{
+					"name": "ink_plan",
+					"type": "IMAGE",
+					"links": null
+				},
+				{
+					"name": "paper_plan",
+					"type": "IMAGE",
+					"links": null
+				},
+				{
+					"name": "accents",
+					"type": "IMAGE",
+					"links": null
+				},
+				{
+					"name": "palette",
+					"type": "IMAGE",
+					"links": null
+				},
+				{
+					"name": "scaffold",
+					"type": "IMAGE",
+					"links": null
+				},
+				{
+					"name": "phrased",
+					"type": "IMAGE",
+					"links": null
+				},
+				{
+					"name": "first",
+					"type": "MASK",
+					"links": null
+				},
+				{
+					"name": "second",
+					"type": "MASK",
+					"links": null
+				},
+				{
+					"name": "return_weight",
+					"type": "MASK",
+					"links": null
+				},
+				{
+					"name": "recipe",
+					"type": "STRING",
+					"links": null
+				}
+			],
+			"widgets_values": [
+				"tonal",
+				"parallel",
+				"contour",
+				10.0,
+				0.74,
+				0.6,
+				false,
+				"tempered",
+				1.0,
+				0.85,
+				0.5,
+				0.45,
+				0.32,
+				0.0,
+				0.35,
+				0.0,
+				false,
+				2,
+				"even",
+				"all",
+				"ink",
+				"separate",
+				0,
+				false,
+				0.0
+			],
+			"widgets_values_named": {
+				"mode": "tonal",
+				"cut": "parallel",
+				"countercut": "contour",
+				"spacing": 10.0,
+				"complexity": 0.74,
+				"influence": 0.6,
+				"negotiation": false,
+				"paper": "tempered",
+				"mark_strength": 1.0,
+				"integrity": 0.85,
+				"memory": 0.5,
+				"countervoice": 0.45,
+				"rests": 0.32,
+				"exchange": 0.0,
+				"transition": 0.35,
+				"stroke_irregularity": 0.0,
+				"edges": false,
+				"edge_weight": 2,
+				"edge_character": "even",
+				"edge_scope": "all",
+				"edge_polarity": "ink",
+				"edge_budget": "separate",
+				"edge_clearance": 0,
+				"pareidolia_enabled": false,
+				"pareidolia": 0.0
+			}
+		},
+		{
+			"id": 8,
+			"title": "Left A   /   centre B   /   right change",
+			"type": "TesseraProof",
+			"order": 7,
+			"pos": [
+				1220,
+				45
+			],
+			"size": [
+				406,
+				144
+			],
+			"mode": 0,
+			"flags": {},
+			"properties": {
+				"Node name for S&R": "TesseraProof"
+			},
+			"inputs": [
+				{
+					"name": "a",
+					"type": "IMAGE",
+					"link": 7
+				},
+				{
+					"name": "b",
+					"type": "IMAGE",
+					"link": 8
+				}
+			],
+			"outputs": [
+				{
+					"name": "A_B_change",
+					"type": "IMAGE",
+					"links": [
+						9
+					]
+				},
+				{
+					"name": "change",
+					"type": "IMAGE",
+					"links": null
+				},
+				{
+					"name": "measurement",
+					"type": "STRING",
+					"links": null
+				}
+			],
+			"widgets_values": [
+				1.0
+			],
+			"widgets_values_named": {
+				"gain": 1.0
+			}
+		},
+		{
+			"id": 20,
+			"title": "01-Compare",
+			"type": "PreviewImage",
+			"order": 8,
+			"pos": [
+				1200,
+				290
+			],
+			"size": [
+				1290,
+				631
+			],
+			"mode": 0,
+			"flags": {},
+			"properties": {
+				"Node name for S&R": "PreviewImage"
+			},
+			"inputs": [
+				{
+					"name": "images",
+					"type": "IMAGE",
+					"link": 9
+				}
+			],
+			"outputs": [
+				{
+					"name": "images",
+					"type": "IMAGE",
+					"links": null
+				}
+			],
+			"widgets_values": [],
+			"widgets_values_named": {}
+		},
+		{
+			"id": 21,
+			"title": "02-Field",
+			"type": "PreviewImage",
+			"order": 9,
+			"pos": [
+				1220,
+				1040
+			],
+			"size": [
+				390,
+				515
+			],
+			"mode": 0,
+			"flags": {},
+			"properties": {
+				"Node name for S&R": "PreviewImage"
+			},
+			"inputs": [
+				{
+					"name": "images",
+					"type": "IMAGE",
+					"link": 10
+				}
+			],
+			"outputs": [
+				{
+					"name": "images",
+					"type": "IMAGE",
+					"links": null
+				}
+			],
+			"widgets_values": [],
+			"widgets_values_named": {}
+		},
+		{
+			"id": 22,
+			"title": "03-Divisions",
+			"type": "PreviewImage",
+			"order": 10,
+			"pos": [
+				1650,
+				1040
+			],
+			"size": [
+				390,
+				515
+			],
+			"mode": 0,
+			"flags": {},
+			"properties": {
+				"Node name for S&R": "PreviewImage"
+			},
+			"inputs": [
+				{
+					"name": "images",
+					"type": "IMAGE",
+					"link": 11
+				}
+			],
+			"outputs": [
+				{
+					"name": "images",
+					"type": "IMAGE",
+					"links": null
+				}
+			],
+			"widgets_values": [],
+			"widgets_values_named": {}
+		},
+		{
+			"id": 23,
+			"title": "04-Result",
+			"type": "PreviewImage",
+			"order": 11,
+			"pos": [
+				2080,
+				1040
+			],
+			"size": [
+				390,
+				515
+			],
+			"mode": 0,
+			"flags": {},
+			"properties": {
+				"Node name for S&R": "PreviewImage"
+			},
+			"inputs": [
+				{
+					"name": "images",
+					"type": "IMAGE",
+					"link": 12
+				}
+			],
+			"outputs": [
+				{
+					"name": "images",
+					"type": "IMAGE",
+					"links": null
+				}
+			],
+			"widgets_values": [],
+			"widgets_values_named": {}
+		}
+	],
+	"links": [
+		[
+			1,
+			1,
+			0,
+			4,
+			0,
+			"IMAGE"
+		],
+		[
+			2,
+			2,
+			0,
+			4,
+			3,
+			"TESSERA_ODU"
+		],
+		[
+			3,
+			4,
+			0,
+			6,
+			0,
+			"TESSERA_POPULATION"
+		],
+		[
+			4,
+			1,
+			0,
+			5,
+			0,
+			"IMAGE"
+		],
+		[
+			5,
+			3,
+			0,
+			5,
+			3,
+			"TESSERA_ODU"
+		],
+		[
+			6,
+			5,
+			0,
+			7,
+			0,
+			"TESSERA_POPULATION"
+		],
+		[
+			7,
+			6,
+			1,
+			8,
+			0,
+			"IMAGE"
+		],
+		[
+			8,
+			7,
+			1,
+			8,
+			1,
+			"IMAGE"
+		],
+		[
+			9,
+			8,
+			0,
+			20,
+			0,
+			"IMAGE"
+		],
+		[
+			10,
+			3,
+			1,
+			21,
+			0,
+			"IMAGE"
+		],
+		[
+			11,
+			5,
+			1,
+			22,
+			0,
+			"IMAGE"
+		],
+		[
+			12,
+			7,
+			1,
+			23,
+			0,
+			"IMAGE"
+		]
+	],
+	"groups": [],
+	"config": {},
+	"extra": {
+		"ds": {
+			"scale": 0.41,
+			"offset": [
+				50,
+				50
+			]
+		}
+	}
+}

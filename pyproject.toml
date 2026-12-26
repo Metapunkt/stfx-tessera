@@ -22,7 +22,7 @@ comfy = ["torch"]
 dev = ["pytest", "shapely"]
 
 [project.urls]
-Homepage = "https://github.com/Metapunkt/stfx"
+Homepage = "https://github.com/Metapunkt/stfx-tessera"
 
 [tool.setuptools.packages.find]
 include = ["stfx_tessera*"]

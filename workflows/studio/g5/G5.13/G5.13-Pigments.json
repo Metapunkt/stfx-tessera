@@ -1,0 +1,738 @@
+{
+	"id": "525b00bc-f15b-567a-8080-ab4e66959408",
+	"revision": 0,
+	"version": 0.4,
+	"last_node_id": 31,
+	"last_link_id": 10,
+	"nodes": [
+		{
+			"id": 1,
+			"title": "Subject / replace freely",
+			"type": "LoadImage",
+			"pos": [
+				0,
+				0
+			],
+			"size": [
+				384,
+				355
+			],
+			"order": 0,
+			"mode": 0,
+			"flags": {},
+			"properties": {
+				"Node name for S&R": "LoadImage"
+			},
+			"inputs": [],
+			"outputs": [
+				{
+					"name": "IMAGE",
+					"type": "IMAGE",
+					"links": [
+						1
+					]
+				},
+				{
+					"name": "MASK",
+					"type": "MASK",
+					"links": null
+				}
+			],
+			"widgets_values": [
+				"g4-delta.png",
+				"image"
+			],
+			"widgets_values_named": {
+				"image": "g4-delta.png"
+			}
+		},
+		{
+			"id": 2,
+			"title": "One shared population",
+			"type": "TesseraGrow",
+			"pos": [
+				430,
+				0
+			],
+			"size": [
+				384,
+				404
+			],
+			"order": 1,
+			"mode": 0,
+			"flags": {},
+			"properties": {
+				"Node name for S&R": "TesseraGrow"
+			},
+			"inputs": [
+				{
+					"type": "IMAGE",
+					"name": "subject",
+					"link": 1,
+					"shape": 7
+				},
+				{
+					"type": "IMAGE",
+					"name": "cell_sheet",
+					"link": null,
+					"shape": 7
+				},
+				{
+					"type": "IMAGE",
+					"name": "gesture",
+					"link": null,
+					"shape": 7
+				},
+				{
+					"type": "TESSERA_ODU",
+					"name": "direction",
+					"link": null,
+					"shape": 7
+				}
+			],
+			"outputs": [
+				{
+					"name": "population",
+					"type": "TESSERA_POPULATION",
+					"links": [
+						4,
+						7
+					]
+				},
+				{
+					"name": "divisions_only",
+					"type": "IMAGE",
+					"links": [
+						2
+					]
+				},
+				{
+					"name": "parents",
+					"type": "IMAGE",
+					"links": null
+				},
+				{
+					"name": "read_me",
+					"type": "STRING",
+					"links": null
+				},
+				{
+					"name": "recipe",
+					"type": "STRING",
+					"links": null
+				}
+			],
+			"widgets_values": [
+				"auto",
+				"organic",
+				72.0,
+				2,
+				0.0,
+				0.0,
+				0.6
+			],
+			"widgets_values_named": {
+				"canvas": "auto",
+				"family": "organic",
+				"parent_size": 72.0,
+				"generations": 2,
+				"quiet_detail": 0.0,
+				"expand_range": 0.0,
+				"drawn_share": 0.6
+			}
+		},
+		{
+			"id": 20,
+			"title": "01 Divisions",
+			"type": "PreviewImage",
+			"pos": [
+				430,
+				570
+			],
+			"size": [
+				384,
+				510
+			],
+			"order": 2,
+			"mode": 0,
+			"flags": {},
+			"properties": {
+				"Node name for S&R": "PreviewImage"
+			},
+			"inputs": [
+				{
+					"type": "IMAGE",
+					"name": "images",
+					"link": 2
+				}
+			],
+			"outputs": [
+				{
+					"name": "images",
+					"type": "IMAGE",
+					"links": null
+				}
+			],
+			"widgets_values": [],
+			"widgets_values_named": {}
+		},
+		{
+			"id": 7,
+			"title": "Separate colour dabs",
+			"type": "LoadImage",
+			"pos": [
+				0,
+				430
+			],
+			"size": [
+				384,
+				355
+			],
+			"order": 3,
+			"mode": 0,
+			"flags": {},
+			"properties": {
+				"Node name for S&R": "LoadImage"
+			},
+			"inputs": [],
+			"outputs": [
+				{
+					"name": "IMAGE",
+					"type": "IMAGE",
+					"links": [
+						3
+					]
+				},
+				{
+					"name": "MASK",
+					"type": "MASK",
+					"links": null
+				}
+			],
+			"widgets_values": [
+				"g5-chips.png",
+				"image"
+			],
+			"widgets_values_named": {
+				"image": "g5-chips.png"
+			}
+		},
+		{
+			"id": 8,
+			"title": "Read dabs",
+			"type": "TesseraColourScore",
+			"pos": [
+				0,
+				900
+			],
+			"size": [
+				384,
+				605
+			],
+			"order": 4,
+			"mode": 0,
+			"flags": {},
+			"properties": {
+				"Node name for S&R": "TesseraColourScore"
+			},
+			"inputs": [
+				{
+					"type": "IMAGE",
+					"name": "palette_image",
+					"link": 3,
+					"shape": 7
+				}
+			],
+			"outputs": [
+				{
+					"name": "score",
+					"type": "TESSERA_COLOUR_SCORE",
+					"links": [
+						8
+					]
+				}
+			],
+			"widgets_values": [
+				"dabs",
+				"#141C35 #254E68 #257D79 #C84933 #E59044 #F2C765 #FFF2D8",
+				212.0,
+				172.0,
+				0.78,
+				"transitional",
+				0.55,
+				0.62,
+				0.0,
+				0.55,
+				"follow",
+				"#F3BB48",
+				"#26485C",
+				0.0,
+				0.0,
+				0.0,
+				24,
+				12
+			],
+			"widgets_values_named": {
+				"authority": "dabs",
+				"swatches": "#141C35 #254E68 #257D79 #C84933 #E59044 #F2C765 #FFF2D8",
+				"hue": 212.0,
+				"arc": 172.0,
+				"saturation": 0.78,
+				"odu": "transitional",
+				"inheritance": 0.55,
+				"counterpoint": 0.62,
+				"accents": 0.0,
+				"occupation": 0.55,
+				"edge_colour": "follow",
+				"edge_hex": "#F3BB48",
+				"inner_hex": "#26485C",
+				"territory_break": 0.0,
+				"accent_restraint": 0.0,
+				"source_departure": 0.0,
+				"paper_tolerance": 24,
+				"swatch_limit": 12
+			}
+		},
+		{
+			"id": 10,
+			"title": "Generated",
+			"type": "TesseraPrint",
+			"pos": [
+				870,
+				0
+			],
+			"size": [
+				384,
+				445
+			],
+			"order": 5,
+			"mode": 0,
+			"flags": {},
+			"properties": {
+				"Node name for S&R": "TesseraPrint"
+			},
+			"inputs": [
+				{
+					"type": "TESSERA_POPULATION",
+					"name": "population",
+					"link": 4
+				},
+				{
+					"type": "TESSERA_COLOUR_SCORE",
+					"name": "score",
+					"link": null,
+					"shape": 7
+				},
+				{
+					"type": "IMAGE",
+					"name": "mark_sheet",
+					"link": null,
+					"shape": 7
+				}
+			],
+			"outputs": [
+				{
+					"name": "print",
+					"type": "IMAGE",
+					"links": [
+						5
+					]
+				},
+				{
+					"name": "marks",
+					"type": "IMAGE",
+					"links": [
+						6
+					]
+				},
+				{
+					"name": "ink_plan",
+					"type": "IMAGE",
+					"links": null
+				},
+				{
+					"name": "paper_plan",
+					"type": "IMAGE",
+					"links": null
+				},
+				{
+					"name": "scaffold",
+					"type": "IMAGE",
+					"links": null
+				},
+				{
+					"name": "palette",
+					"type": "IMAGE",
+					"links": null
+				},
+				{
+					"name": "read_me",
+					"type": "STRING",
+					"links": null
+				},
+				{
+					"name": "recipe",
+					"type": "STRING",
+					"links": null
+				}
+			],
+			"widgets_values": [
+				"parallel",
+				12.0,
+				"follow values",
+				"none",
+				false,
+				0.65,
+				"tonal",
+				false
+			],
+			"widgets_values_named": {
+				"cut": "parallel",
+				"spacing": 12.0,
+				"values": "follow values",
+				"rhythm": "none",
+				"pareidolia_enabled": false,
+				"withdrawal": 0.65,
+				"mode": "tonal",
+				"colour_moves_ink": false
+			}
+		},
+		{
+			"id": 21,
+			"title": "02 Generated",
+			"type": "PreviewImage",
+			"pos": [
+				870,
+				580
+			],
+			"size": [
+				384,
+				510
+			],
+			"order": 6,
+			"mode": 0,
+			"flags": {},
+			"properties": {
+				"Node name for S&R": "PreviewImage"
+			},
+			"inputs": [
+				{
+					"type": "IMAGE",
+					"name": "images",
+					"link": 5
+				}
+			],
+			"outputs": [
+				{
+					"name": "images",
+					"type": "IMAGE",
+					"links": null
+				}
+			],
+			"widgets_values": [],
+			"widgets_values_named": {}
+		},
+		{
+			"id": 30,
+			"title": "06 Marks",
+			"type": "PreviewImage",
+			"pos": [
+				870,
+				1150
+			],
+			"size": [
+				384,
+				510
+			],
+			"order": 7,
+			"mode": 0,
+			"flags": {},
+			"properties": {
+				"Node name for S&R": "PreviewImage"
+			},
+			"inputs": [
+				{
+					"type": "IMAGE",
+					"name": "images",
+					"link": 6
+				}
+			],
+			"outputs": [
+				{
+					"name": "images",
+					"type": "IMAGE",
+					"links": null
+				}
+			],
+			"widgets_values": [],
+			"widgets_values_named": {}
+		},
+		{
+			"id": 11,
+			"title": "Dabs",
+			"type": "TesseraPrint",
+			"pos": [
+				1305,
+				0
+			],
+			"size": [
+				384,
+				445
+			],
+			"order": 8,
+			"mode": 0,
+			"flags": {},
+			"properties": {
+				"Node name for S&R": "TesseraPrint"
+			},
+			"inputs": [
+				{
+					"type": "TESSERA_POPULATION",
+					"name": "population",
+					"link": 7
+				},
+				{
+					"type": "TESSERA_COLOUR_SCORE",
+					"name": "score",
+					"link": 8,
+					"shape": 7
+				},
+				{
+					"type": "IMAGE",
+					"name": "mark_sheet",
+					"link": null,
+					"shape": 7
+				}
+			],
+			"outputs": [
+				{
+					"name": "print",
+					"type": "IMAGE",
+					"links": [
+						9
+					]
+				},
+				{
+					"name": "marks",
+					"type": "IMAGE",
+					"links": [
+						10
+					]
+				},
+				{
+					"name": "ink_plan",
+					"type": "IMAGE",
+					"links": null
+				},
+				{
+					"name": "paper_plan",
+					"type": "IMAGE",
+					"links": null
+				},
+				{
+					"name": "scaffold",
+					"type": "IMAGE",
+					"links": null
+				},
+				{
+					"name": "palette",
+					"type": "IMAGE",
+					"links": null
+				},
+				{
+					"name": "read_me",
+					"type": "STRING",
+					"links": null
+				},
+				{
+					"name": "recipe",
+					"type": "STRING",
+					"links": null
+				}
+			],
+			"widgets_values": [
+				"parallel",
+				12.0,
+				"follow values",
+				"none",
+				false,
+				0.65,
+				"tonal",
+				false
+			],
+			"widgets_values_named": {
+				"cut": "parallel",
+				"spacing": 12.0,
+				"values": "follow values",
+				"rhythm": "none",
+				"pareidolia_enabled": false,
+				"withdrawal": 0.65,
+				"mode": "tonal",
+				"colour_moves_ink": false
+			}
+		},
+		{
+			"id": 22,
+			"title": "03 Dabs",
+			"type": "PreviewImage",
+			"pos": [
+				1305,
+				580
+			],
+			"size": [
+				384,
+				510
+			],
+			"order": 9,
+			"mode": 0,
+			"flags": {},
+			"properties": {
+				"Node name for S&R": "PreviewImage"
+			},
+			"inputs": [
+				{
+					"type": "IMAGE",
+					"name": "images",
+					"link": 9
+				}
+			],
+			"outputs": [
+				{
+					"name": "images",
+					"type": "IMAGE",
+					"links": null
+				}
+			],
+			"widgets_values": [],
+			"widgets_values_named": {}
+		},
+		{
+			"id": 31,
+			"title": "07 Marks",
+			"type": "PreviewImage",
+			"pos": [
+				1305,
+				1150
+			],
+			"size": [
+				384,
+				510
+			],
+			"order": 10,
+			"mode": 0,
+			"flags": {},
+			"properties": {
+				"Node name for S&R": "PreviewImage"
+			},
+			"inputs": [
+				{
+					"type": "IMAGE",
+					"name": "images",
+					"link": 10
+				}
+			],
+			"outputs": [
+				{
+					"name": "images",
+					"type": "IMAGE",
+					"links": null
+				}
+			],
+			"widgets_values": [],
+			"widgets_values_named": {}
+		}
+	],
+	"links": [
+		[
+			1,
+			1,
+			0,
+			2,
+			0,
+			"IMAGE"
+		],
+		[
+			2,
+			2,
+			1,
+			20,
+			0,
+			"IMAGE"
+		],
+		[
+			3,
+			7,
+			0,
+			8,
+			0,
+			"IMAGE"
+		],
+		[
+			4,
+			2,
+			0,
+			10,
+			0,
+			"TESSERA_POPULATION"
+		],
+		[
+			5,
+			10,
+			0,
+			21,
+			0,
+			"IMAGE"
+		],
+		[
+			6,
+			10,
+			1,
+			30,
+			0,
+			"IMAGE"
+		],
+		[
+			7,
+			2,
+			0,
+			11,
+			0,
+			"TESSERA_POPULATION"
+		],
+		[
+			8,
+			8,
+			0,
+			11,
+			1,
+			"TESSERA_COLOUR_SCORE"
+		],
+		[
+			9,
+			11,
+			0,
+			22,
+			0,
+			"IMAGE"
+		],
+		[
+			10,
+			11,
+			1,
+			31,
+			0,
+			"IMAGE"
+		]
+	],
+	"groups": [],
+	"config": {},
+	"extra": {
+		"ds": {
+			"scale": 0.45,
+			"offset": [
+				64,
+				85
+			]
+		}
+	}
+}

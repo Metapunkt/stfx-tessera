@@ -58,6 +58,14 @@ def test_hierarchy_exact_ibeji_and_lineage_complementarity(fit_mode: str, coupli
         atol=1e-6,
     )
 
+    np.testing.assert_allclose(
+        hmaps.coarse_pos_mask + hmaps.coarse_neg_mask,
+        hmaps.mask,
+        atol=1e-6,
+    )
+    assert float(hmaps.coarse_pos_mask.sum()) > 0.0
+    assert float(hmaps.coarse_neg_mask.sum()) > 0.0
+
     # Coarse polarity and ControlNet hint shapes and ranges.
     assert hmaps.coarse_polarity.shape == (192, 192, 3)
     assert hmaps.control_hint.shape == (192, 192, 3)
@@ -116,13 +124,15 @@ def test_hierarchy_masks_node_execution() -> None:
         fit_mode="cover",
         seam_feather_px=1.0,
     )
-    assert len(out) == 9
+    assert len(out) == 11
     for idx in range(6):
         assert tuple(out[idx].shape) == (1, 128, 128)
     assert tuple(out[6].shape) == (1, 128, 128, 3)
     assert tuple(out[7].shape) == (1, 128, 128, 3)
     meta = json.loads(out[8])
     assert meta["tile_count"] > 0
+    assert tuple(out[9].shape) == (1, 128, 128)
+    assert tuple(out[10].shape) == (1, 128, 128)
 
 
 def test_ibeji_conditioning_immutability_and_metadata() -> None:
@@ -261,5 +271,9 @@ def test_ibeji_workflow_json_valid() -> None:
     assert "TesseraHierarchyMasks" in class_types
     assert "TesseraIbejiConditioning" in class_types
     assert "TesseraLatentGuide" in class_types
+    assert "TesseraBind" in class_types
+    assert "TesseraSampleGuide" in class_types
+    assert "redraw_field" in json.dumps(data)
+    assert "regional_rewrite" not in json.dumps(data)
     assert "TesseraCompose" in class_types
     assert "KSampler" in class_types

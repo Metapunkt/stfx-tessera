@@ -1,0 +1,43 @@
+{
+  "1": {
+    "class_type": "TesseraPatternField",
+    "inputs": {
+      "width": 1280,
+      "height": 1024,
+      "depth": 3,
+      "root_label": "Delta",
+      "odu_group": "Rhythmic (Ogunda / Osa / Ika / Oturupon)",
+      "text": "",
+      "text_seed": 0,
+      "bands": 4.0,
+      "bend": 1.0
+    }
+  },
+  "2": {
+    "class_type": "TesseraFieldView",
+    "inputs": {"field": ["1", 0], "detail": 1.0, "seams": 0.8}
+  },
+  "3": {
+    "class_type": "TesseraFieldView",
+    "inputs": {"field": ["1", 0], "detail": 1.0, "seams": 0.0}
+  },
+  "4": {
+    "class_type": "TesseraFieldView",
+    "inputs": {"field": ["1", 0], "detail": 0.0, "seams": 0.8}
+  },
+  "5": {
+    "class_type": "PreviewImage",
+    "inputs": {"images": ["2", 0]},
+    "_meta": {"title": "Full pattern"}
+  },
+  "6": {
+    "class_type": "PreviewImage",
+    "inputs": {"images": ["3", 0]},
+    "_meta": {"title": "No boundary ink"}
+  },
+  "7": {
+    "class_type": "PreviewImage",
+    "inputs": {"images": ["4", 0]},
+    "_meta": {"title": "No interior marks"}
+  }
+}
