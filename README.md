@@ -4,11 +4,6 @@
 
 Build an image out of patterns. **Grow** organises a field of cells. **Print** decides what to draw inside them. Keep the field and try another cut, or let a drawing, a photograph or a handful of colour samples influence the result.
 
-<p align="center">
-	<a href="docs/gallery/portrait.jpeg"><img src="docs/gallery/portrait.jpeg" width="48%" alt="Portrait with closed eyes, drawn in sweeping lines of indigo, rose and gold"></a>
-	<a href="docs/gallery/landscape.jpeg"><img src="docs/gallery/landscape.jpeg" width="48%" alt="An arched bridge crossing a valley of coral trees and pale green hills"></a>
-</p>
-
 <img src="docs/gallery/midwinter.jpg" width="420" alt="Midwinter: three gold-seamed ornaments in emerald, ruby and sapphire on a midnight sky">
 
 **Midwinter, 2026.** Three Tessera populations supplied the divisions, marks and pigment information. Spherical projection, colour treatment, ornament details and typography were composed separately. No diffusion. This illustration is not the output of a single supplied workflow.
@@ -52,6 +47,15 @@ The standalone library also supports the earlier Spectre map pipeline. Spectre t
 STFX (Seed-to-Field Expansion) follows Moyo Okediji's *Artrithmetic*. Every expansion, complement, Odù signature and address lookup is imported from `stfx_core`. This package does not reimplement that kernel.
 
 The Spectre monotile and its nine-metatile substitution are due to David Smith, Joseph Samuel Myers, Craig S. Kaplan and Chaim Goodman-Strauss (2023), *A chiral aperiodic monotile*.
+
+## Two studies in Tessera-guided diffusion
+
+Both studies started from a Tessera drawing and used Juggernaut XL v9. These are the direct diffusion outputs, before any second Tessera impression.
+
+| Portrait in wash · G3.09 C | Arcade · G3.09 F |
+| --- | --- |
+| [![Portrait with closed eyes in indigo, rose and gold](docs/gallery/portrait.jpeg)](docs/gallery/portrait.jpeg) | [![An arched bridge among coral trees and pale green hills](docs/gallery/landscape.jpeg)](docs/gallery/landscape.jpeg) |
+| Fine strokes follow the closed eyelid and sweep past the temple. Along the neck, the same curves open into broad ribbons of indigo and rose. | The arches of an aqueduct become a winding road through a valley. Closely spaced lines trace the foreground slopes, then spread apart across the distant hills. |
 
 ## What it produces
 
