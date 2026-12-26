@@ -1,0 +1,447 @@
+{
+	"id": "65738eb7-9ec0-53e6-9cdb-b8a0924d6f0c",
+	"revision": 0,
+	"version": 0.4,
+	"last_node_id": 41,
+	"last_link_id": 6,
+	"nodes": [
+		{
+			"id": 2,
+			"title": "01 / Grow without a photograph",
+			"type": "TesseraGrow",
+			"pos": [
+				430,
+				0
+			],
+			"size": [
+				384,
+				404
+			],
+			"order": 0,
+			"mode": 0,
+			"flags": {},
+			"properties": {
+				"Node name for S&R": "TesseraGrow"
+			},
+			"inputs": [
+				{
+					"type": "IMAGE",
+					"name": "subject",
+					"link": null,
+					"shape": 7
+				},
+				{
+					"type": "IMAGE",
+					"name": "cell_sheet",
+					"link": null,
+					"shape": 7
+				},
+				{
+					"type": "IMAGE",
+					"name": "gesture",
+					"link": null,
+					"shape": 7
+				},
+				{
+					"type": "TESSERA_ODU",
+					"name": "direction",
+					"link": null,
+					"shape": 7
+				}
+			],
+			"outputs": [
+				{
+					"name": "population",
+					"type": "TESSERA_POPULATION",
+					"links": [
+						1
+					]
+				},
+				{
+					"name": "divisions_only",
+					"type": "IMAGE",
+					"links": [
+						3
+					]
+				},
+				{
+					"name": "parents",
+					"type": "IMAGE",
+					"links": [
+						2
+					]
+				},
+				{
+					"name": "read_me",
+					"type": "STRING",
+					"links": [
+						5
+					]
+				},
+				{
+					"name": "recipe",
+					"type": "STRING",
+					"links": null
+				}
+			],
+			"widgets_values": [
+				"auto",
+				"organic",
+				72.0,
+				2,
+				0.0,
+				0.0,
+				0.6
+			],
+			"widgets_values_named": {
+				"canvas": "auto",
+				"family": "organic",
+				"parent_size": 72.0,
+				"generations": 2,
+				"quiet_detail": 0.0,
+				"expand_range": 0.0,
+				"drawn_share": 0.6
+			}
+		},
+		{
+			"id": 4,
+			"title": "02 / Make a first print",
+			"type": "TesseraPrint",
+			"pos": [
+				865,
+				0
+			],
+			"size": [
+				384,
+				445
+			],
+			"order": 1,
+			"mode": 0,
+			"flags": {},
+			"properties": {
+				"Node name for S&R": "TesseraPrint"
+			},
+			"inputs": [
+				{
+					"type": "TESSERA_POPULATION",
+					"name": "population",
+					"link": 1
+				},
+				{
+					"type": "TESSERA_COLOUR_SCORE",
+					"name": "score",
+					"link": null,
+					"shape": 7
+				},
+				{
+					"type": "IMAGE",
+					"name": "mark_sheet",
+					"link": null,
+					"shape": 7
+				}
+			],
+			"outputs": [
+				{
+					"name": "print",
+					"type": "IMAGE",
+					"links": [
+						4
+					]
+				},
+				{
+					"name": "marks",
+					"type": "IMAGE",
+					"links": null
+				},
+				{
+					"name": "ink_plan",
+					"type": "IMAGE",
+					"links": null
+				},
+				{
+					"name": "paper_plan",
+					"type": "IMAGE",
+					"links": null
+				},
+				{
+					"name": "scaffold",
+					"type": "IMAGE",
+					"links": null
+				},
+				{
+					"name": "palette",
+					"type": "IMAGE",
+					"links": null
+				},
+				{
+					"name": "read_me",
+					"type": "STRING",
+					"links": [
+						6
+					]
+				},
+				{
+					"name": "recipe",
+					"type": "STRING",
+					"links": null
+				}
+			],
+			"widgets_values": [
+				"parallel",
+				12.0,
+				"follow values",
+				"none",
+				false,
+				0.65,
+				"monochrome",
+				false
+			],
+			"widgets_values_named": {
+				"cut": "parallel",
+				"spacing": 12.0,
+				"values": "follow values",
+				"rhythm": "none",
+				"pareidolia_enabled": false,
+				"withdrawal": 0.65,
+				"mode": "monochrome",
+				"colour_moves_ink": false
+			}
+		},
+		{
+			"id": 20,
+			"title": "01 Parents",
+			"type": "PreviewImage",
+			"pos": [
+				430,
+				580
+			],
+			"size": [
+				384,
+				510
+			],
+			"order": 2,
+			"mode": 0,
+			"flags": {},
+			"properties": {
+				"Node name for S&R": "PreviewImage"
+			},
+			"inputs": [
+				{
+					"type": "IMAGE",
+					"name": "images",
+					"link": 2
+				}
+			],
+			"outputs": [
+				{
+					"name": "images",
+					"type": "IMAGE",
+					"links": null
+				}
+			],
+			"widgets_values": [],
+			"widgets_values_named": {}
+		},
+		{
+			"id": 21,
+			"title": "02 Divisions",
+			"type": "PreviewImage",
+			"pos": [
+				865,
+				580
+			],
+			"size": [
+				384,
+				510
+			],
+			"order": 3,
+			"mode": 0,
+			"flags": {},
+			"properties": {
+				"Node name for S&R": "PreviewImage"
+			},
+			"inputs": [
+				{
+					"type": "IMAGE",
+					"name": "images",
+					"link": 3
+				}
+			],
+			"outputs": [
+				{
+					"name": "images",
+					"type": "IMAGE",
+					"links": null
+				}
+			],
+			"widgets_values": [],
+			"widgets_values_named": {}
+		},
+		{
+			"id": 22,
+			"title": "03 Print",
+			"type": "PreviewImage",
+			"pos": [
+				1300,
+				580
+			],
+			"size": [
+				384,
+				510
+			],
+			"order": 4,
+			"mode": 0,
+			"flags": {},
+			"properties": {
+				"Node name for S&R": "PreviewImage"
+			},
+			"inputs": [
+				{
+					"type": "IMAGE",
+					"name": "images",
+					"link": 4
+				}
+			],
+			"outputs": [
+				{
+					"name": "images",
+					"type": "IMAGE",
+					"links": null
+				}
+			],
+			"widgets_values": [],
+			"widgets_values_named": {}
+		},
+		{
+			"id": 40,
+			"title": "What is active in Grow?",
+			"type": "PreviewAny",
+			"pos": [
+				0,
+				0
+			],
+			"size": [
+				384,
+				300
+			],
+			"order": 5,
+			"mode": 0,
+			"flags": {},
+			"properties": {
+				"Node name for S&R": "PreviewAny"
+			},
+			"inputs": [
+				{
+					"type": "STRING",
+					"name": "source",
+					"link": 5
+				}
+			],
+			"outputs": [
+				{
+					"name": "STRING",
+					"type": "STRING",
+					"links": null
+				}
+			],
+			"widgets_values": [],
+			"widgets_values_named": {}
+		},
+		{
+			"id": 41,
+			"title": "What is active in Print?",
+			"type": "PreviewAny",
+			"pos": [
+				1300,
+				0
+			],
+			"size": [
+				384,
+				300
+			],
+			"order": 6,
+			"mode": 0,
+			"flags": {},
+			"properties": {
+				"Node name for S&R": "PreviewAny"
+			},
+			"inputs": [
+				{
+					"type": "STRING",
+					"name": "source",
+					"link": 6
+				}
+			],
+			"outputs": [
+				{
+					"name": "STRING",
+					"type": "STRING",
+					"links": null
+				}
+			],
+			"widgets_values": [],
+			"widgets_values_named": {}
+		}
+	],
+	"links": [
+		[
+			1,
+			2,
+			0,
+			4,
+			0,
+			"TESSERA_POPULATION"
+		],
+		[
+			2,
+			2,
+			2,
+			20,
+			0,
+			"IMAGE"
+		],
+		[
+			3,
+			2,
+			1,
+			21,
+			0,
+			"IMAGE"
+		],
+		[
+			4,
+			4,
+			0,
+			22,
+			0,
+			"IMAGE"
+		],
+		[
+			5,
+			2,
+			3,
+			40,
+			0,
+			"STRING"
+		],
+		[
+			6,
+			4,
+			6,
+			41,
+			0,
+			"STRING"
+		]
+	],
+	"groups": [],
+	"config": {},
+	"extra": {
+		"ds": {
+			"scale": 0.6,
+			"offset": [
+				64,
+				85
+			]
+		}
+	}
+}

@@ -2,7 +2,7 @@
   "1": {
     "class_type": "CheckpointLoaderSimple",
     "inputs": {
-      "ckpt_name": "sd_xl_base_1.0.safetensors"
+      "ckpt_name": "Juggernaut-XL_v9_RunDiffusionPhoto_v2.safetensors"
     },
     "_meta": {
       "title": "Load Checkpoint"
@@ -23,7 +23,7 @@
       "coupling_mode": "hierarchy",
       "group_depth": 1,
       "fit_mode": "cover",
-      "seam_feather_px": 2
+      "seam_feather_px": 8
     },
     "_meta": {
       "title": "STFX Tessera / Hierarchy Masks"
@@ -32,97 +32,44 @@
   "3": {
     "class_type": "CLIPTextEncode",
     "inputs": {
-      "clip": [
-        "1",
-        1
-      ],
-      "text": "warm sunlit ochre limestone architecture, crisp bevelled masonry, calm chiaroscuro"
+      "clip": ["1", 1],
+      "text": "sunlit limestone courtyard architecture, calm chiaroscuro, quiet matte stone surfaces, warm sandstone meeting cool mineral stone"
     },
     "_meta": {
-      "title": "Positive Pole (+1) Prompt"
+      "title": "Scene Prompt"
     }
   },
   "4": {
     "class_type": "CLIPTextEncode",
     "inputs": {
-      "clip": [
-        "1",
-        1
-      ],
-      "text": "cool mineral slate stone architecture, deep shaded planes, quiet matte surfaces"
+      "clip": ["1", 1],
+      "text": "warm ochre limestone masonry, sunlit stone, quiet matte surface"
     },
     "_meta": {
-      "title": "Negative Pole (-1) Prompt"
+      "title": "Positive Pole (+1) Prompt"
     }
   },
   "5": {
     "class_type": "CLIPTextEncode",
     "inputs": {
-      "clip": [
-        "1",
-        1
-      ],
-      "text": "razor-thin luminous mineral seam catching directional architectural light"
+      "clip": ["1", 1],
+      "text": "cool dark mineral slate masonry, shaded stone, quiet matte surface"
     },
     "_meta": {
-      "title": "Heteropolar Seam Prompt"
+      "title": "Negative Pole (-1) Prompt"
     }
   },
   "6": {
     "class_type": "CLIPTextEncode",
     "inputs": {
-      "clip": [
-        "1",
-        1
-      ],
-      "text": "low quality, blurry, flat overlay, noisy artefacts"
+      "clip": ["1", 1],
+      "text": "low quality, blurry, flat overlay, noisy artefacts, stained glass, mosaic, painted color blobs"
     },
     "_meta": {
       "title": "Negative Prompt"
     }
   },
   "7": {
-    "class_type": "TesseraIbejiConditioning",
-    "inputs": {
-      "positive_pole": [
-        "3",
-        0
-      ],
-      "negative_pole": [
-        "4",
-        0
-      ],
-      "polarity_pos_mask": [
-        "2",
-        0
-      ],
-      "polarity_neg_mask": [
-        "2",
-        1
-      ],
-      "strength": 1,
-      "feather_px": 6,
-      "set_cond_area": "default",
-      "seam_conditioning": [
-        "5",
-        0
-      ],
-      "seam_mask": [
-        "2",
-        5
-      ],
-      "seam_strength": 0.75,
-      "tension_mask": [
-        "2",
-        2
-      ],
-      "tension_boost": 0.25
-    },
-    "_meta": {
-      "title": "STFX Tessera / Ìbejì Conditioning"
-    }
-  },
-  "8": {
     "class_type": "EmptyLatentImage",
     "inputs": {
       "width": 1024,
@@ -133,53 +80,13 @@
       "title": "Empty Latent Image"
     }
   },
-  "9": {
-    "class_type": "TesseraLatentGuide",
-    "inputs": {
-      "latent_pos": [
-        "8",
-        0
-      ],
-      "polarity_pos_mask": [
-        "2",
-        0
-      ],
-      "mode": "tension_detail_boost",
-      "strength": 0.35,
-      "feather_px": 2,
-      "tension_mask": [
-        "2",
-        2
-      ],
-      "seam_mask": [
-        "2",
-        5
-      ],
-      "set_noise_mask": false
-    },
-    "_meta": {
-      "title": "STFX Tessera / Latent Guide"
-    }
-  },
-  "10": {
+  "8": {
     "class_type": "KSampler",
     "inputs": {
-      "model": [
-        "1",
-        0
-      ],
-      "positive": [
-        "7",
-        0
-      ],
-      "negative": [
-        "6",
-        0
-      ],
-      "latent_image": [
-        "9",
-        0
-      ],
+      "model": ["1", 0],
+      "positive": ["3", 0],
+      "negative": ["6", 0],
+      "latent_image": ["7", 0],
       "seed": 1337,
       "steps": 28,
       "cfg": 6.5,
@@ -188,26 +95,165 @@
       "denoise": 1
     },
     "_meta": {
-      "title": "KSampler"
+      "title": "First Pass / Scene"
+    }
+  },
+  "9": {
+    "class_type": "VAEDecode",
+    "inputs": {
+      "samples": ["8", 0],
+      "vae": ["1", 2]
+    },
+    "_meta": {
+      "title": "Decode First Pass"
+    }
+  },
+  "10": {
+    "class_type": "DepthAnythingV2Preprocessor",
+    "inputs": {
+      "image": ["9", 0],
+      "ckpt_name": "depth_anything_v2_vitl.pth",
+      "resolution": 1024
+    },
+    "_meta": {
+      "title": "First-Pass Depth"
     }
   },
   "11": {
-    "class_type": "VAEDecode",
+    "class_type": "ControlNetLoader",
     "inputs": {
-      "samples": [
-        "10",
-        0
-      ],
-      "vae": [
-        "1",
-        2
-      ]
+      "control_net_name": "SDXL/controlnet-depth-sdxl-1.0.safetensors"
     },
     "_meta": {
-      "title": "VAE Decode"
+      "title": "Load Depth ControlNet"
     }
   },
   "12": {
+    "class_type": "TesseraBind",
+    "inputs": {
+      "depth": ["10", 0],
+      "coarse_pos_mask": ["2", 9],
+      "polarity_pos_mask": ["2", 0],
+      "tension_mask": ["2", 2],
+      "harmony_mask": ["2", 3],
+      "image": ["9", 0]
+    },
+    "_meta": {
+      "title": "STFX Tessera / Bind Surfaces"
+    }
+  },
+  "13": {
+    "class_type": "TesseraIbejiConditioning",
+    "inputs": {
+      "positive_pole": ["4", 0],
+      "negative_pole": ["5", 0],
+      "polarity_pos_mask": ["12", 0],
+      "polarity_neg_mask": ["12", 1],
+      "strength": 0.85,
+      "feather_px": 12,
+      "set_cond_area": "default",
+      "tension_mask": ["2", 2],
+      "tension_boost": 0.12
+    },
+    "_meta": {
+      "title": "STFX Tessera / Surface Ìbejì"
+    }
+  },
+  "14": {
+    "class_type": "ControlNetApplyAdvanced",
+    "inputs": {
+      "positive": ["13", 0],
+      "negative": ["6", 0],
+      "control_net": ["11", 0],
+      "image": ["10", 0],
+      "strength": 0.62,
+      "start_percent": 0,
+      "end_percent": 0.72
+    },
+    "_meta": {
+      "title": "Lock First-Pass Structure"
+    }
+  },
+  "15": {
+    "class_type": "DifferentialDiffusion",
+    "inputs": {
+      "model": ["1", 0],
+      "strength": 1
+    },
+    "_meta": {
+      "title": "Differential Diffusion"
+    }
+  },
+  "16": {
+    "class_type": "TesseraSampleGuide",
+    "inputs": {
+      "model": ["15", 0],
+      "surface_pos_mask": ["12", 0],
+      "tension_mask": ["2", 2],
+      "strength": 0.45,
+      "pole_mix": 0.42,
+      "harmony_mask": ["2", 3],
+      "quiet_mask": ["12", 3],
+      "positive_pole": ["4", 0],
+      "negative_pole": ["5", 0]
+    },
+    "_meta": {
+      "title": "STFX Tessera / Sample Guide"
+    }
+  },
+  "17": {
+    "class_type": "VAEEncode",
+    "inputs": {
+      "pixels": ["9", 0],
+      "vae": ["1", 2]
+    },
+    "_meta": {
+      "title": "Encode First Pass"
+    }
+  },
+  "18": {
+    "class_type": "TesseraLatentGuide",
+    "inputs": {
+      "latent_pos": ["17", 0],
+      "polarity_pos_mask": ["12", 2],
+      "mode": "redraw_field",
+      "strength": 1,
+      "feather_px": 2,
+      "set_noise_mask": true
+    },
+    "_meta": {
+      "title": "Attach STFX Redraw Field"
+    }
+  },
+  "19": {
+    "class_type": "KSampler",
+    "inputs": {
+      "model": ["16", 0],
+      "positive": ["14", 0],
+      "negative": ["14", 1],
+      "latent_image": ["18", 0],
+      "seed": 1337,
+      "steps": 28,
+      "cfg": 6.0,
+      "sampler_name": "dpmpp_2m",
+      "scheduler": "karras",
+      "denoise": 0.62
+    },
+    "_meta": {
+      "title": "Full-Frame STFX Redraw"
+    }
+  },
+  "20": {
+    "class_type": "VAEDecode",
+    "inputs": {
+      "samples": ["19", 0],
+      "vae": ["1", 2]
+    },
+    "_meta": {
+      "title": "Decode Redraw"
+    }
+  },
+  "21": {
     "class_type": "TesseraSpectreMaps",
     "inputs": {
       "width": 1024,
@@ -225,54 +271,33 @@
       "fit_mode": "cover"
     },
     "_meta": {
-      "title": "STFX Tessera / Spectre Maps (Optional Compose Inputs)"
+      "title": "STFX Tessera / Spectre Maps"
     }
   },
-  "13": {
+  "22": {
     "class_type": "TesseraCompose",
     "inputs": {
-      "image": [
-        "11",
-        0
-      ],
-      "polarity": [
-        "12",
-        1
-      ],
-      "seam_soft": [
-        "12",
-        4
-      ],
-      "seam_profile": "recessed_groove",
-      "fill_profile": "tonal_drift",
-      "seam_strength": 0.35,
-      "fill_strength": 0.3,
-      "detail_preserve": 0.85,
-      "tension_mask": [
-        "2",
-        2
-      ],
-      "heteropolar_seam_mask": [
-        "2",
-        5
-      ],
-      "region_id": [
-        "12",
-        0
-      ]
+      "image": ["20", 0],
+      "polarity": ["21", 1],
+      "seam_soft": ["21", 4],
+      "seam_profile": "none",
+      "fill_profile": "none",
+      "seam_strength": 0,
+      "fill_strength": 0,
+      "detail_preserve": 1,
+      "tension_mask": ["2", 2],
+      "heteropolar_seam_mask": ["2", 5],
+      "region_id": ["21", 0]
     },
     "_meta": {
-      "title": "STFX Tessera / Compose (Optional 2D Finish)"
+      "title": "STFX Tessera / Quiet Finish"
     }
   },
-  "14": {
+  "23": {
     "class_type": "SaveImage",
     "inputs": {
       "filename_prefix": "stfx_tessera_ibeji",
-      "images": [
-        "13",
-        0
-      ]
+      "images": ["22", 0]
     },
     "_meta": {
       "title": "Save Image"

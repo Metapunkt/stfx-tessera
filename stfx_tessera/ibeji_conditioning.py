@@ -36,6 +36,8 @@ LATENT_GUIDE_MODES = (
     "polarity_bias",
     "tension_detail_boost",
     "seam_attenuate",
+    "regional_rewrite",
+    "redraw_field",
 )
 
 
@@ -305,6 +307,21 @@ def guide_latent(
         lowpass = _box_blur_3x3(samples_pos)
         hf = samples_pos - lowpass
         out_arr = samples_pos + (s * 0.35) * t_lat[None, None, :, :] * hf
+
+    elif active_mode == "regional_rewrite":
+        # Leave the encoded image latent intact. The sampler rewrites only the
+        # masked region, which is the binding mechanism ConditioningSetMask lacks.
+        out_arr = samples_pos
+        active_mask_2d = pos_lat
+        set_noise_mask = True
+
+    elif active_mode == "redraw_field":
+        # Full-frame redraw: keep the encoded latent and attach a per-pixel
+        # denoise field. Differential Diffusion turns that field into local
+        # rewrite strength so STFX can organise the whole image at once.
+        out_arr = samples_pos
+        active_mask_2d = pos_lat
+        set_noise_mask = True
 
     else:  # seam_attenuate
         if seam_mask is not None:

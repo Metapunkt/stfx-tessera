@@ -20,6 +20,8 @@ from .carried.narrative import apply_narrative_grade, synthesise_narrative_maps
 from .carried.terrachroma import PALETTE_NAMES, render_terrachroma
 from .geometry.spectre import METATILE_LABELS
 from .odu_groups import ODU_GROUP_LABELS
+from .monochrome_node import TesseraMonochrome
+from .studio_node import STUDIO
 
 CATEGORY = "STFX/Tessera"
 
@@ -409,7 +411,19 @@ class TesseraHierarchyMasks:
             }
         }
 
-    RETURN_TYPES = ("MASK", "MASK", "MASK", "MASK", "MASK", "MASK", "IMAGE", "IMAGE", "STRING")
+    RETURN_TYPES = (
+        "MASK",
+        "MASK",
+        "MASK",
+        "MASK",
+        "MASK",
+        "MASK",
+        "IMAGE",
+        "IMAGE",
+        "STRING",
+        "MASK",
+        "MASK",
+    )
     RETURN_NAMES = (
         "polarity_pos_mask",
         "polarity_neg_mask",
@@ -420,6 +434,8 @@ class TesseraHierarchyMasks:
         "coarse_polarity",
         "control_hint",
         "metadata",
+        "coarse_pos_mask",
+        "coarse_neg_mask",
     )
     FUNCTION = "generate"
     CATEGORY = CATEGORY
@@ -467,6 +483,8 @@ class TesseraHierarchyMasks:
             to_comfy_image(hmaps.coarse_polarity),
             to_comfy_image(hmaps.control_hint),
             hmaps.metadata_json(),
+            to_comfy_mask(hmaps.coarse_pos_mask),
+            to_comfy_mask(hmaps.coarse_neg_mask),
         )
 
 
@@ -652,11 +670,275 @@ class TesseraCompose:
         )
         return (to_comfy_image(out),)
 
+
+class TesseraBind:
+    """Bind STFX polarity to depth surfaces for a full-frame redraw."""
+
+    @classmethod
+    def INPUT_TYPES(cls) -> dict[str, Any]:
+        return {
+            "required": {
+                "depth": ("IMAGE",),
+                "coarse_pos_mask": ("MASK",),
+                "polarity_pos_mask": ("MASK",),
+                "tension_mask": ("MASK",),
+                "harmony_mask": ("MASK",),
+            },
+            "optional": {
+                "image": ("IMAGE",),
+            },
+        }
+
+    RETURN_TYPES = ("MASK", "MASK", "MASK", "MASK", "STRING")
+    RETURN_NAMES = (
+        "surface_pos_mask",
+        "surface_neg_mask",
+        "redraw_mask",
+        "quiet_mask",
+        "metadata",
+    )
+    FUNCTION = "bind"
+    CATEGORY = CATEGORY
+
+    def bind(
+        self,
+        depth,
+        coarse_pos_mask,
+        polarity_pos_mask,
+        tension_mask,
+        harmony_mask,
+        image=None,
+    ):
+        import json
+
+        from .bind import bind_stfx_to_surfaces
+
+        bound = bind_stfx_to_surfaces(
+            depth,
+            coarse_pos_mask,
+            polarity_pos_mask,
+            tension_mask=tension_mask,
+            harmony_mask=harmony_mask,
+            image=image,
+        )
+        return (
+            to_comfy_mask(bound.surface_pos_mask),
+            to_comfy_mask(bound.surface_neg_mask),
+            to_comfy_mask(bound.redraw_mask),
+            to_comfy_mask(bound.quiet_mask),
+            json.dumps(bound.metadata, ensure_ascii=False, sort_keys=True),
+        )
+
+
+class TesseraSampleGuide:
+    """Patch a model so STFX tension and surface polarity steer the redraw."""
+
+    @classmethod
+    def INPUT_TYPES(cls) -> dict[str, Any]:
+        return {
+            "required": {
+                "model": ("MODEL",),
+                "surface_pos_mask": ("MASK",),
+                "tension_mask": ("MASK",),
+                "strength": ("FLOAT", {"default": 0.55, "min": 0.0, "max": 1.0, "step": 0.01}),
+                "pole_mix": ("FLOAT", {"default": 0.35, "min": 0.0, "max": 1.0, "step": 0.01}),
+            },
+            "optional": {
+                "harmony_mask": ("MASK",),
+                "quiet_mask": ("MASK",),
+                "positive_pole": ("CONDITIONING",),
+                "negative_pole": ("CONDITIONING",),
+            },
+        }
+
+    RETURN_TYPES = ("MODEL",)
+    RETURN_NAMES = ("model",)
+    FUNCTION = "guide"
+    CATEGORY = CATEGORY
+
+    def guide(
+        self,
+        model,
+        surface_pos_mask,
+        tension_mask,
+        strength: float,
+        pole_mix: float,
+        harmony_mask=None,
+        quiet_mask=None,
+        positive_pole=None,
+        negative_pole=None,
+    ):
+        from .sample_guide import apply_sample_guide
+
+        patched = apply_sample_guide(
+            model,
+            surface_pos_mask=surface_pos_mask,
+            tension_mask=tension_mask,
+            harmony_mask=harmony_mask,
+            quiet_mask=quiet_mask,
+            positive_pole=positive_pole,
+            negative_pole=negative_pole,
+            strength=float(strength),
+            pole_mix=float(pole_mix),
+        )
+        return (patched,)
+
+
+class TesseraRedraw:
+    """Organise or restore an image so STFX drives the redraw, not an overlay."""
+
+    @classmethod
+    def INPUT_TYPES(cls) -> dict[str, Any]:
+        from .redraw import REDRAW_MODES
+
+        return {
+            "required": {
+                "image": ("IMAGE",),
+                "mode": (list(REDRAW_MODES),),
+                "strength": ("FLOAT", {"default": 0.55, "min": 0.0, "max": 1.0, "step": 0.01}),
+            },
+            "optional": {
+                "reference": ("IMAGE",),
+                "coarse_pos_mask": ("MASK",),
+                "polarity_pos_mask": ("MASK",),
+                "tension_mask": ("MASK",),
+            },
+        }
+
+    RETURN_TYPES = ("IMAGE",)
+    RETURN_NAMES = ("image",)
+    FUNCTION = "redraw"
+    CATEGORY = CATEGORY
+
+    def redraw(
+        self,
+        image,
+        mode: str,
+        strength: float,
+        reference=None,
+        coarse_pos_mask=None,
+        polarity_pos_mask=None,
+        tension_mask=None,
+    ):
+        from .redraw import apply_redraw
+
+        out = apply_redraw(
+            image,
+            mode=str(mode),
+            coarse_pos_mask=coarse_pos_mask,
+            polarity_pos_mask=polarity_pos_mask,
+            tension_mask=tension_mask,
+            reference=reference,
+            strength=float(strength),
+        )
+        return (to_comfy_image(out),)
+
+
+class TesseraPatternField:
+    """Build a deterministic STFX field without a checkpoint or source image."""
+
+    @classmethod
+    def INPUT_TYPES(cls) -> dict[str, Any]:
+        return {
+            "required": {
+                "width": ("INT", {"default": 1280, "min": 64, "max": 2048, "step": 8}),
+                "height": ("INT", {"default": 1024, "min": 64, "max": 2048, "step": 8}),
+                "depth": ("INT", {"default": 3, "min": 2, "max": 4}),
+                "root_label": (list(METATILE_LABELS), {"default": "Delta"}),
+                "odu_group": ([v for k, v in ODU_GROUP_LABELS.items() if k != "custom"],),
+                "text": ("STRING", {"default": "", "multiline": True}),
+                "text_seed": ("INT", {"default": 0, "min": 0, "max": 0x7FFFFFFF}),
+                "bands": ("FLOAT", {"default": 4.0, "min": 2.0, "max": 12.0, "step": 0.1}),
+                "bend": ("FLOAT", {"default": 1.0, "min": 0.0, "max": 1.5, "step": 0.05}),
+            }
+        }
+
+    RETURN_TYPES = ("TESSERA_PATTERN", "MASK", "MASK", "MASK")
+    RETURN_NAMES = ("field", "coarse", "fine", "lineage_tension")
+    FUNCTION = "generate"
+    CATEGORY = CATEGORY
+
+    def generate(self, width, height, depth, root_label, odu_group, text, text_seed, bands, bend):
+        from .pattern import synthesise_pattern_field
+
+        field = synthesise_pattern_field(
+            width=width, height=height, depth=depth, root_label=root_label,
+            odu_group=odu_group, text=text, text_seed=text_seed, bands=bands, bend=bend,
+        )
+        return (
+            field, to_comfy_mask(0.5 + 0.5 * field.coarse),
+            to_comfy_mask(0.5 + 0.5 * field.fine), to_comfy_mask(field.tension),
+        )
+
+
+class TesseraFieldView:
+    """Render the same field with independently variable marks and boundaries."""
+
+    @classmethod
+    def INPUT_TYPES(cls) -> dict[str, Any]:
+        return {
+            "required": {
+                "field": ("TESSERA_PATTERN",),
+                "detail": ("FLOAT", {"default": 1.0, "min": 0.0, "max": 1.0, "step": 0.05}),
+                "seams": ("FLOAT", {"default": 0.8, "min": 0.0, "max": 1.0, "step": 0.05}),
+            }
+        }
+
+    RETURN_TYPES = ("IMAGE",)
+    RETURN_NAMES = ("monochrome",)
+    FUNCTION = "render"
+    CATEGORY = CATEGORY
+
+    def render(self, field, detail: float, seams: float):
+        from .pattern import render_pattern
+
+        plate = render_pattern(field, detail=detail, seams=seams)
+        return (to_comfy_image(plate[..., None].repeat(3, axis=2)),)
+
+
+class TesseraFormPrint:
+    """Interpret one image through the field and expose two unshaded proofs."""
+
+    @classmethod
+    def INPUT_TYPES(cls) -> dict[str, Any]:
+        return {
+            "required": {
+                "field": ("TESSERA_PATTERN",),
+                "image": ("IMAGE",),
+                "follow": ("FLOAT", {"default": 1.0, "min": 0.0, "max": 1.0, "step": 0.05}),
+                "detail": ("FLOAT", {"default": 1.0, "min": 0.0, "max": 1.0, "step": 0.05}),
+                "seams": ("FLOAT", {"default": 0.8, "min": 0.0, "max": 1.0, "step": 0.05}),
+            }
+        }
+
+    RETURN_TYPES = ("IMAGE", "IMAGE", "IMAGE")
+    RETURN_NAMES = ("monochrome", "divisions_only", "linework")
+    FUNCTION = "render"
+    CATEGORY = CATEGORY
+
+    def render(self, field, image, follow: float, detail: float, seams: float):
+        from .form import render_form
+
+        result = render_form(field, image, follow=follow, detail=detail, seams=seams)
+        return tuple(
+            to_comfy_image(plane[..., None].repeat(3, axis=2))
+            for plane in (result.plate, result.grid, result.linework)
+        )
+
+
 NODE_CLASS_MAPPINGS = {
+	**STUDIO,
+	"TesseraMonochrome": TesseraMonochrome,
     "TesseraSpectreMaps": TesseraSpectreMaps,
+    "TesseraPatternField": TesseraPatternField,
+    "TesseraFieldView": TesseraFieldView,
+    "TesseraFormPrint": TesseraFormPrint,
     "TesseraHierarchyMasks": TesseraHierarchyMasks,
     "TesseraIbejiConditioning": TesseraIbejiConditioning,
     "TesseraLatentGuide": TesseraLatentGuide,
+    "TesseraBind": TesseraBind,
+    "TesseraSampleGuide": TesseraSampleGuide,
+    "TesseraRedraw": TesseraRedraw,
     "TesseraCompose": TesseraCompose,
     "TesseraTerrachroma": TesseraTerrachroma,
     "TesseraCrackle": TesseraCrackle,
@@ -666,10 +948,18 @@ NODE_CLASS_MAPPINGS = {
 }
 
 NODE_DISPLAY_NAME_MAPPINGS = {
+	**{k: "STFX Tessera / " + k[7:] for k in STUDIO},
+	"TesseraMonochrome": "STFX Tessera / Monochrome (experimental)",
     "TesseraSpectreMaps": "STFX Tessera / Spectre Maps",
+	"TesseraPatternField": "STFX Tessera / PatternField",
+    "TesseraFieldView": "STFX Tessera / FieldView",
+	"TesseraFormPrint": "STFX Tessera / FormPrint",
     "TesseraHierarchyMasks": "STFX Tessera / Hierarchy Masks",
     "TesseraIbejiConditioning": "STFX Tessera / Ìbejì Conditioning",
     "TesseraLatentGuide": "STFX Tessera / Latent Guide",
+    "TesseraBind": "STFX Tessera / Bind",
+    "TesseraSampleGuide": "STFX Tessera / Sample Guide",
+    "TesseraRedraw": "STFX Tessera / Redraw",
     "TesseraCompose": "STFX Tessera / Compose",
     "TesseraTerrachroma": "STFX Tessera / Terrachroma",
     "TesseraCrackle": "STFX Tessera / Crackle",

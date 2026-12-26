@@ -58,6 +58,8 @@ class HierarchyMaps:
 
     polarity_pos_mask: np.ndarray
     polarity_neg_mask: np.ndarray
+    coarse_pos_mask: np.ndarray
+    coarse_neg_mask: np.ndarray
     coarse_polarity: np.ndarray
     supertile_seam_mask: np.ndarray
     tension_mask: np.ndarray
@@ -249,6 +251,8 @@ def synthesise_hierarchy_maps(
     complement_pm1 = ibeji_complement_field(fine_pm1)
     polarity_pos_mask = (fine_pm1 == 1).astype(np.float32)
     polarity_neg_mask = (complement_pm1 == 1).astype(np.float32)
+    coarse_pos_mask = (occupied & (coarse_pm1 == 1)).astype(np.float32)
+    coarse_neg_mask = (occupied & (coarse_pm1 == -1)).astype(np.float32)
 
     # Parent-child lineage tension (inversion) and harmony (agreement).
     lineage_product = fine_pm1.astype(np.int16) * coarse_pm1.astype(np.int16)
@@ -337,6 +341,8 @@ def synthesise_hierarchy_maps(
     return HierarchyMaps(
         polarity_pos_mask=polarity_pos_mask,
         polarity_neg_mask=polarity_neg_mask,
+        coarse_pos_mask=coarse_pos_mask,
+        coarse_neg_mask=coarse_neg_mask,
         coarse_polarity=coarse_polarity,
         supertile_seam_mask=supertile_seam_mask,
         tension_mask=tension_mask,

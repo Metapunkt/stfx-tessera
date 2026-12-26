@@ -144,54 +144,55 @@ def test_control_schedule_is_clamped() -> None:
 
 
 def test_node_input_types_and_execution_smoke() -> None:
-    assert set(NODE_CLASS_MAPPINGS) == set(NODE_DISPLAY_NAME_MAPPINGS)
-    for name, cls in NODE_CLASS_MAPPINGS.items():
-        spec = cls.INPUT_TYPES()
-        assert "required" in spec
-        assert cls.CATEGORY == "STFX/Tessera"
-        assert cls.FUNCTION
-        assert NODE_DISPLAY_NAME_MAPPINGS[name]
+	assert set(NODE_CLASS_MAPPINGS) == set(NODE_DISPLAY_NAME_MAPPINGS)
+	for name, cls in NODE_CLASS_MAPPINGS.items():
+		spec = cls.INPUT_TYPES()
+		assert "required" in spec
+		expected = "STFX/Tessera/Start" if name in {"TesseraGrow", "TesseraPrint"} else "STFX/Tessera"
+		assert cls.CATEGORY == expected
+		assert cls.FUNCTION
+		assert NODE_DISPLAY_NAME_MAPPINGS[name]
 
-    maps_node = TesseraSpectreMaps()
-    outputs = maps_node.generate(
-        96,
-        96,
-        1,
-        "Delta",
-        "Tile(1,1)",
-        0.0,
-        "Primary (Ogbe / Oyeku / Iwori / Odi)",
-        "",
-        1337,
-        "hierarchy",
-        "fine",
-        0,
-    )
-    assert len(outputs) == 7
-    region = _as_numpy(outputs[0])
-    mask = _as_numpy(outputs[5])
-    assert region.shape[-3:] == (96, 96, 3) or region.shape == (96, 96, 3)
-    mask_array = mask[0] if mask.ndim == 3 else mask
-    assert float(np.min(mask_array)) >= 0.0
-    assert float(np.max(mask_array)) <= 1.0
-    metadata = json.loads(outputs[6])
-    assert metadata["tile_count"] > 1
+	maps_node = TesseraSpectreMaps()
+	outputs = maps_node.generate(
+		96,
+		96,
+		1,
+		"Delta",
+		"Tile(1,1)",
+		0.0,
+		"Primary (Ogbe / Oyeku / Iwori / Odi)",
+		"",
+		1337,
+		"hierarchy",
+		"fine",
+		0,
+	)
+	assert len(outputs) == 7
+	region = _as_numpy(outputs[0])
+	mask = _as_numpy(outputs[5])
+	assert region.shape[-3:] == (96, 96, 3) or region.shape == (96, 96, 3)
+	mask_array = mask[0] if mask.ndim == 3 else mask
+	assert float(np.min(mask_array)) >= 0.0
+	assert float(np.max(mask_array)) <= 1.0
+	metadata = json.loads(outputs[6])
+	assert metadata["tile_count"] > 1
 
-    crackle = TesseraCrackle()
-    micro, height = crackle.generate(outputs[4], 1337, 0.7, 2, 0.35, 1, "avoid", 1, 1.0)
-    surface = TesseraTerrachroma().render(
-        outputs[0],
-        height,
-        1337,
-        "Adire",
-        0.85,
-        0.65,
-        0.05,
-        outputs[1],
-    )
-    narrative = TesseraNarrativeMaps().generate("", 1337, 64, 64, "scanline", "narrative_flow", 4, 1.0, 0.22)
-    graded = TesseraNarrativeGrade().apply(surface[0], narrative[0], narrative[1], "chroma_only", 0.4, 0.3, 0.2, 0.3, 0.07)
-    graded_array = _as_numpy(graded[0])
-    assert float(np.min(graded_array)) >= 0.0
-    assert float(np.max(graded_array)) <= 1.0
-    assert _as_numpy(micro).shape[-1] == 3
+	crackle = TesseraCrackle()
+	micro, height = crackle.generate(outputs[4], 1337, 0.7, 2, 0.35, 1, "avoid", 1, 1.0)
+	surface = TesseraTerrachroma().render(
+		outputs[0],
+		height,
+		1337,
+		"Adire",
+		0.85,
+		0.65,
+		0.05,
+		outputs[1],
+	)
+	narrative = TesseraNarrativeMaps().generate("", 1337, 64, 64, "scanline", "narrative_flow", 4, 1.0, 0.22)
+	graded = TesseraNarrativeGrade().apply(surface[0], narrative[0], narrative[1], "chroma_only", 0.4, 0.3, 0.2, 0.3, 0.07)
+	graded_array = _as_numpy(graded[0])
+	assert float(np.min(graded_array)) >= 0.0
+	assert float(np.max(graded_array)) <= 1.0
+	assert _as_numpy(micro).shape[-1] == 3
