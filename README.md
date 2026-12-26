@@ -4,13 +4,18 @@
 
 Build an image out of patterns. **Grow** organises a field of cells. **Print** decides what to draw inside them. Keep the field and try another cut, or let a drawing, a photograph or a handful of colour samples influence the result.
 
+<p align="center">
+	<a href="docs/gallery/portrait.jpeg"><img src="docs/gallery/portrait.jpeg" width="48%" alt="Portrait with closed eyes, drawn in sweeping lines of indigo, rose and gold"></a>
+	<a href="docs/gallery/landscape.jpeg"><img src="docs/gallery/landscape.jpeg" width="48%" alt="An arched bridge crossing a valley of coral trees and pale green hills"></a>
+</p>
+
 <img src="docs/gallery/midwinter.jpg" width="420" alt="Midwinter: three gold-seamed ornaments in emerald, ruby and sapphire on a midnight sky">
 
 **Midwinter, 2026.** Three Tessera populations supplied the divisions, marks and pigment information. Spherical projection, colour treatment, ornament details and typography were composed separately. No diffusion. This illustration is not the output of a single supplied workflow.
 
 ## Make a first print
 
-1. With ComfyUI stopped, clone this repository into `ComfyUI/custom_nodes/stfx-tessera`. Keep only one active copy of the node pack. For this preview, select the `release-preparation` branch until it is merged.
+1. With ComfyUI stopped, clone this repository into `ComfyUI/custom_nodes/stfx-tessera`. Keep only one active copy of the node pack.
 2. In that folder, with ComfyUI’s Python environment active, run `python -m pip install .` using Python 3.11–3.13 and Git. Start ComfyUI.
 3. Drag [G5.02 First print](workflows/studio/g5/G5.02/G5.02-First-print.json) from your checkout onto the canvas and queue it. No source image, model or checkpoint is needed.
 4. Look at the divisions before the ink. Change **family** from organic to coursed and run again. To keep the same geometry but change the drawing, change only **cut** on Print. Connect Save Image if you want to keep the result.
@@ -132,3 +137,5 @@ The suite checks polygon overlap with Shapely, curved-edge interlocking, `stfx_c
 ## Licence
 
 MIT. See `LICENSE`.
+
+Copyright (c) 2026/2027 Ayodele Arigbabu
